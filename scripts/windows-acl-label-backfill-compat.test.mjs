@@ -96,7 +96,7 @@ function bindings(koffi, root, temp, labeled, treeSet, options = {}) {
 }
 
 // Carry the decoupled backfillLabels and hasExactGrant hunks of patches/dsh-sandbox-windows-acl@<version>.patch to every new runtime.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const entry = packageEntry(workspace)
   test(`${workspace}: AclWriteGrant separates O(1) root grant/check from non-locking backfillLabels (#1627)`, {
     skip: entry === undefined && 'runtime dependencies are not installed; run corepack yarn install',

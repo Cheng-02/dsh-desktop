@@ -1261,7 +1261,7 @@ async function performCommand(input: Record<string, unknown>, type: string, sour
       const sampling = type === 'diagnostics' ? collectRendererDiagnostics(mainWindow?.webContents) : undefined
       const owner = raiseDialogOwner()
       const options = { title: type === 'export-ca' ? t('导出局域网 CA 证书', 'Export LAN CA certificate') : t('导出诊断（分享前请检查内容）', 'Export diagnostics (review before sharing)'),
-        defaultPath: type === 'export-ca' ? 'dsh-plugin-desktop-beta-ca.crt' : `dsh-plugin-desktop-beta-diagnostics-${Date.now()}.json`,
+        defaultPath: type === 'export-ca' ? 'dsh-plugin-desktop-ca.crt' : `dsh-plugin-desktop-diagnostics-${Date.now()}.json`,
         filters: [{ name: type === 'export-ca' ? 'CA certificate' : 'Diagnostics', extensions: [type === 'export-ca' ? 'crt' : 'json'] }] }
       const result = await (owner === undefined ? dialog.showSaveDialog(options) : dialog.showSaveDialog(owner, options))
       if (result.canceled || !result.filePath || quitting) {
@@ -1431,7 +1431,7 @@ async function handleServiceSettings(request: ServiceSettingsHostAction): Promis
   if (request.action === 'ca') {
     const exported: ServiceSettingsCaExport = {
       certificate: runtime.lan?.caCertificate ?? null,
-      filename: 'dsh-plugin-desktop-beta-ca.crt',
+      filename: 'dsh-plugin-desktop-ca.crt',
     }
     return exported
   }
@@ -1454,7 +1454,7 @@ async function handleServiceSettings(request: ServiceSettingsHostAction): Promis
     }
     const exported: ServiceSettingsDiagnosticsExport = {
       file: tempFile,
-      filename: `dsh-plugin-desktop-beta-diagnostics-${Date.now()}.json`,
+      filename: `dsh-plugin-desktop-diagnostics-${Date.now()}.json`,
     }
     return exported
   }
@@ -1622,12 +1622,12 @@ async function recoveryAction(input: Record<string, unknown>): Promise<void> {
  */
 function execDshCommand(args: readonly string[]): never {
   if (dataLocation.error) {
-    console.error(`dsh-plugin-desktop-beta: the data directory choice cannot be read; open DSH Desktop to repair it: ${dataLocation.error}`)
+    console.error(`dsh-plugin-desktop: the data directory choice cannot be read; open DSH Desktop to repair it: ${dataLocation.error}`)
     return process.exit(1)
   }
   let profile: string | undefined
   try { profile = new NextProfiles(home).active } catch (error) {
-    console.error(`dsh-plugin-desktop-beta: the selected Profile cannot be read; name one with --profile: ${String(error)}`)
+    console.error(`dsh-plugin-desktop: the selected Profile cannot be read; name one with --profile: ${String(error)}`)
   }
   const command = dshCommandInvocation({ executable: process.execPath, root, args, home, profile, environment: process.env })
   return process.execve!(command.file, command.args, command.env)

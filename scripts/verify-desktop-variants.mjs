@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 
 const root = resolve(import.meta.dirname, '..')
 const nextRoot = join(root, 'dsh-desktop-next')
-const betaRoot = join(root, 'dsh-plugin-desktop-beta')
+const betaRoot = join(root, 'dsh-plugin-desktop')
 
 const SYNCED_FILES = [
   'package.json',
@@ -134,9 +134,9 @@ const FILE_SPECIFIC_PAIRS = {
       'Agentic coding desktop for the DeepSeek Harness (Next)',
       'Agentic coding desktop for the DeepSeek Harness (Beta)',
     ],
-    ['"desktopName": "dsh-desktop-next.desktop"', '"desktopName": "dsh-desktop-beta.desktop"'],
-    ['"executableName": "dsh-desktop-next"', '"executableName": "dsh-desktop-beta"'],
-    ['"packageName": "dsh-desktop-next"', '"packageName": "dsh-desktop-beta"'],
+    ['"desktopName": "dsh-desktop-next.desktop"', '"desktopName": "dsh-desktop.desktop"'],
+    ['"executableName": "dsh-desktop-next"', '"executableName": "dsh-desktop"'],
+    ['"packageName": "dsh-desktop-next"', '"packageName": "dsh-desktop"'],
   ],
   'src/data-directory.ts': [
     ["join(userHome, '.dsh')", "join(userHome, '.dsh-beta')"],
@@ -150,12 +150,12 @@ const FILE_SPECIFIC_PAIRS = {
 }
 
 const GLOBAL_PAIRS = [
-  ['linux-unpacked/dsh-desktop-next', 'linux-unpacked/dsh-desktop-beta'],
-  ['linux-arm64-unpacked/dsh-desktop-next', 'linux-arm64-unpacked/dsh-desktop-beta'],
-  ["'linux-unpacked', 'dsh-desktop-next'", "'linux-unpacked', 'dsh-desktop-beta'"],
+  ['linux-unpacked/dsh-desktop-next', 'linux-unpacked/dsh-desktop'],
+  ['linux-arm64-unpacked/dsh-desktop-next', 'linux-arm64-unpacked/dsh-desktop'],
+  ["'linux-unpacked', 'dsh-desktop-next'", "'linux-unpacked', 'dsh-desktop'"],
   ['ai.deepseek.dsh.desktop.next', 'ai.deepseek.dsh.desktop.beta'],
-  ['dsh-desktop-next', 'dsh-plugin-desktop-beta'],
-  ['DSH NEXT', 'DSH Desktop Beta'],
+  ['dsh-desktop-next', 'dsh-plugin-desktop'],
+  ['DSH NEXT', 'DSH Desktop'],
   ['DSH-NEXT-', 'DSH-Desktop-Beta-'],
   ["sanitizedName: 'DSH-NEXT'", "sanitizedName: 'DSH-Desktop-Beta'"],
   ['DSH_NEXT_BUILD_VERSION', 'DSH_BETA_BUILD_VERSION'],
@@ -195,8 +195,8 @@ function withProductVersion(relativePath, text, from, to) {
 // release, only Beta's full check covers it. While both follow one release, Beta mirrors Next apart
 // from declared channel values and the Next suite covers the shared behavior, so Beta only builds,
 // checks its frontend and runs the specs related to its channel-specific files.
-export const BETA_OWN_RELEASE_CHECK = 'yarn workspace dsh-plugin-desktop-beta check'
-export const BETA_MIRROR_CHECK = 'yarn workspace dsh-plugin-desktop-beta build && yarn workspace dsh-plugin-desktop-beta verify:frontend && yarn test:beta-variant'
+export const BETA_OWN_RELEASE_CHECK = 'yarn workspace dsh-plugin-desktop check'
+export const BETA_MIRROR_CHECK = 'yarn workspace dsh-plugin-desktop build && yarn workspace dsh-plugin-desktop verify:frontend && yarn test:beta-variant'
 
 /**
  * Choose the root `check:beta` script for the recorded upstream channels.
@@ -309,8 +309,8 @@ export function syncVariants(direction = 'beta-to-next') {
   const isBetaToNext = direction === 'beta-to-next'
   const sourceRoot = isBetaToNext ? betaRoot : nextRoot
   const targetRoot = isBetaToNext ? nextRoot : betaRoot
-  const sourceName = isBetaToNext ? 'dsh-plugin-desktop-beta' : 'dsh-desktop-next'
-  const targetName = isBetaToNext ? 'dsh-desktop-next' : 'dsh-plugin-desktop-beta'
+  const sourceName = isBetaToNext ? 'dsh-plugin-desktop' : 'dsh-desktop-next'
+  const targetName = isBetaToNext ? 'dsh-desktop-next' : 'dsh-plugin-desktop'
   const transform = isBetaToNext ? toNextContent : toBetaContent
   const ownedByTarget = relPath => runtimesDiffer && isUpstreamFamily(relPath)
 

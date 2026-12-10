@@ -14,7 +14,7 @@ import { vitestEntry } from './vitest-entry.mjs'
 
 const root = resolve(import.meta.dirname, '..')
 const STABLE = 'dsh-plugin-desktop'
-const VARIANTS = ['dsh-desktop-next', 'dsh-plugin-desktop-beta']
+const VARIANTS = ['dsh-desktop-next', 'dsh-plugin-desktop']
 const IMPORT_SPECIFIER = /(?:\bfrom\s*|\bimport\s*\(\s*|\brequire\s*\(\s*|\bimport\s*)['"]([^'"]+)['"]/gu
 const MODULE = /\.(?:[cm]?[jt]sx?)$/u
 const SPEC = /\.spec\.tsx?$/u

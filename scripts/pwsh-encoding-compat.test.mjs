@@ -18,7 +18,7 @@ function runtimePath(workspace) {
 const config = { maxSpillBytes: { get: () => 1024 }, maxOutputBytes: { get: () => 1024 }, graceMs: { get: () => 0 } }
 
 // Stable is frozen on the unpatched upstream executor.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const entry = runtimePath(workspace)
   test(`${workspace}: pwsh tool children write Python stdio as UTF-8`, {
     skip: entry === undefined && 'runtime dependencies are not installed; run corepack yarn install',

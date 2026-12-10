@@ -110,7 +110,7 @@ function prepareStateDirectory(stateDir: string): void {
   mkdirSync(stateDir, { recursive: true, mode: STATE_DIRECTORY_MODE })
   const stat = lstatSync(stateDir)
   if (!stat.isDirectory() || stat.isSymbolicLink()) {
-    throw new Error(`dsh-plugin-desktop-beta: terminal state path is not a private directory: ${stateDir}`)
+    throw new Error(`dsh-plugin-desktop: terminal state path is not a private directory: ${stateDir}`)
   }
   chmodSync(stateDir, STATE_DIRECTORY_MODE)
 }
@@ -118,7 +118,7 @@ function prepareStateDirectory(stateDir: string): void {
 /** Create command shims and the interactive welcome script. */
 function prepareDesktopTerminalFiles(options: DesktopTerminalOptions): DesktopTerminalFiles {
   if (options.platform !== 'darwin' && options.platform !== 'win32') {
-    throw new Error(`dsh-plugin-desktop-beta: terminal is unsupported on ${options.platform}`)
+    throw new Error(`dsh-plugin-desktop: terminal is unsupported on ${options.platform}`)
   }
   assertDesktopProfileName(options.profileName)
   for (const [label, value] of [
@@ -169,7 +169,7 @@ function prepareDesktopTerminalFiles(options: DesktopTerminalOptions): DesktopTe
     replacePrivateFile(windowsCmdWelcomePath, windowsCmdWelcome(), PRIVATE_FILE_MODE)
     return files
   }
-  throw new Error(`dsh-plugin-desktop-beta: terminal is unsupported on ${options.platform}`)
+  throw new Error(`dsh-plugin-desktop: terminal is unsupported on ${options.platform}`)
 }
 
 /** Copy the Host environment and scope desktop command discovery to one terminal child. */
@@ -219,11 +219,11 @@ function reportLaunchError(options: DesktopTerminalOptions, cause: Error): void 
       return
     } catch (reportCause) {
       const detail = reportCause instanceof Error ? reportCause.message : String(reportCause)
-      process.stderr.write(`dsh-plugin-desktop-beta: terminal error reporter failed: ${detail}\n`)
+      process.stderr.write(`dsh-plugin-desktop: terminal error reporter failed: ${detail}\n`)
       return
     }
   }
-  process.stderr.write(`dsh-plugin-desktop-beta: failed to open terminal: ${cause.message}\n`)
+  process.stderr.write(`dsh-plugin-desktop: failed to open terminal: ${cause.message}\n`)
 }
 
 /**

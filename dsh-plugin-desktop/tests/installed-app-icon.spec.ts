@@ -112,33 +112,33 @@ it('looks on both desktops and Start menus and among the taskbar, Start and jump
 
 const PACKAGED = `[Desktop Entry]
 Name=DSH Desktop
-Exec="/opt/DSH Desktop/dsh-plugin-desktop-beta" %U
+Exec="/opt/DSH Desktop/dsh-plugin-desktop" %U
 Terminal=false
 Type=Application
-Icon=dsh-plugin-desktop-beta
-Icon[zh_CN]=dsh-plugin-desktop-beta
-StartupWMClass=dsh-plugin-desktop-beta
+Icon=dsh-plugin-desktop
+Icon[zh_CN]=dsh-plugin-desktop
+StartupWMClass=dsh-plugin-desktop
 Comment=Agentic coding desktop for the DeepSeek Harness (Next)
 Categories=Development;
 
 [Desktop Action new-window]
 Name=New Window
-Icon=dsh-plugin-desktop-beta
+Icon=dsh-plugin-desktop
 `
 
 it('shows another icon through a marked per-user copy of the package\'s desktop entry, and removes it for the package\'s own', () => {
   const root = temporary()
   const system = join(root, 'usr', 'share')
-  file(join(system, 'applications', 'dsh-plugin-desktop-beta.desktop'), PACKAGED)
+  file(join(system, 'applications', 'dsh-plugin-desktop.desktop'), PACKAGED)
   const unpacked = join(root, 'opt', 'DSH Desktop', 'resources', 'app.asar.unpacked', 'build')
   const classic = file(join(unpacked, 'classic', 'app-icon.png'), 'classic')
   const dark = file(join(unpacked, 'app-icon-dark.png'), 'dark')
   const home = join(root, 'home')
   const env = { XDG_DATA_DIRS: `${join(root, 'usr', 'local', 'share')}:${system}` }
-  const program = '/opt/DSH Desktop/dsh-plugin-desktop-beta'
+  const program = '/opt/DSH Desktop/dsh-plugin-desktop'
   const sync = (image: string | undefined, label = 'classic', overrides: Partial<Parameters<typeof syncLinuxDesktopEntry>[0]> = {}) =>
-    syncLinuxDesktopEntry({ image, label, execPath: program, desktopId: 'dsh-plugin-desktop-beta.desktop', home, env, ...overrides })
-  const copy = join(home, '.local', 'share', 'applications', 'dsh-plugin-desktop-beta.desktop')
+    syncLinuxDesktopEntry({ image, label, execPath: program, desktopId: 'dsh-plugin-desktop.desktop', home, env, ...overrides })
+  const copy = join(home, '.local', 'share', 'applications', 'dsh-plugin-desktop.desktop')
 
   expect(sync(undefined)).toEqual({ changed: [], failed: [] })
   expect(existsSync(copy)).toBe(false)
@@ -146,19 +146,19 @@ it('shows another icon through a marked per-user copy of the package\'s desktop 
   // Only the [Desktop Entry] group changes, localized icons included; TryExec hides the copy once the package is gone.
   expect(readFileSync(copy, 'utf8')).toBe(`[Desktop Entry]
 Name=DSH Desktop
-Exec="/opt/DSH Desktop/dsh-plugin-desktop-beta" %U
+Exec="/opt/DSH Desktop/dsh-plugin-desktop" %U
 Terminal=false
 Type=Application
-StartupWMClass=dsh-plugin-desktop-beta
+StartupWMClass=dsh-plugin-desktop
 Comment=Agentic coding desktop for the DeepSeek Harness (Next)
 Categories=Development;
 Icon=${classic}
-TryExec=/opt/DSH Desktop/dsh-plugin-desktop-beta
+TryExec=/opt/DSH Desktop/dsh-plugin-desktop
 ${DESKTOP_ENTRY_MARKER}=classic
 
 [Desktop Action new-window]
 Name=New Window
-Icon=dsh-plugin-desktop-beta
+Icon=dsh-plugin-desktop
 `)
   expect(sync(classic)).toEqual({ changed: [], failed: [] })
   // A dark theme rewrites the copy with the whale tail's Dark rendition, and a light one removes it.
@@ -170,12 +170,12 @@ Icon=dsh-plugin-desktop-beta
 
   // XDG_DATA_HOME, when absolute, holds the copy instead.
   const dataHome = join(root, 'data')
-  expect(sync(classic, 'classic', { env: { ...env, XDG_DATA_HOME: dataHome } }).changed).toEqual([join(dataHome, 'applications', 'dsh-plugin-desktop-beta.desktop')])
-  expect(sync(undefined, 'default', { env: { ...env, XDG_DATA_HOME: dataHome } }).changed).toEqual([join(dataHome, 'applications', 'dsh-plugin-desktop-beta.desktop')])
+  expect(sync(classic, 'classic', { env: { ...env, XDG_DATA_HOME: dataHome } }).changed).toEqual([join(dataHome, 'applications', 'dsh-plugin-desktop.desktop')])
+  expect(sync(undefined, 'default', { env: { ...env, XDG_DATA_HOME: dataHome } }).changed).toEqual([join(dataHome, 'applications', 'dsh-plugin-desktop.desktop')])
 
   // An AppImage, or an entry that starts another installation, is left alone.
-  expect(sync(classic, 'classic', { execPath: '/tmp/.mount_DSH123/dsh-plugin-desktop-beta' })).toEqual({ changed: [], failed: [] })
-  expect(sync(classic, 'classic', { desktopId: 'dsh-desktop-beta.desktop' })).toEqual({ changed: [], failed: [] })
+  expect(sync(classic, 'classic', { execPath: '/tmp/.mount_DSH123/dsh-plugin-desktop' })).toEqual({ changed: [], failed: [] })
+  expect(sync(classic, 'classic', { desktopId: 'dsh-desktop.desktop' })).toEqual({ changed: [], failed: [] })
   expect(existsSync(copy)).toBe(false)
 
   // A copy the user keeps, such as a menu editor's, is theirs.
@@ -194,12 +194,12 @@ Icon=dsh-plugin-desktop-beta
 it('follows a package entry that changed and reads an unquoted program', () => {
   const root = temporary()
   const system = join(root, 'share')
-  const entry = file(join(system, 'applications', 'dsh-plugin-desktop-beta.desktop'), PACKAGED.replace('"/opt/DSH Desktop/dsh-plugin-desktop-beta" %U', '/opt/dsh/dsh-plugin-desktop-beta %U'))
+  const entry = file(join(system, 'applications', 'dsh-plugin-desktop.desktop'), PACKAGED.replace('"/opt/DSH Desktop/dsh-plugin-desktop" %U', '/opt/dsh/dsh-plugin-desktop %U'))
   const image = file(join(root, 'classic.png'), 'classic')
   const home = join(root, 'home')
-  const sync = () => syncLinuxDesktopEntry({ image, label: 'classic', execPath: '/opt/dsh/dsh-plugin-desktop-beta', desktopId: 'dsh-plugin-desktop-beta.desktop',
+  const sync = () => syncLinuxDesktopEntry({ image, label: 'classic', execPath: '/opt/dsh/dsh-plugin-desktop', desktopId: 'dsh-plugin-desktop.desktop',
     home, env: { XDG_DATA_DIRS: system } })
-  const copy = join(home, '.local', 'share', 'applications', 'dsh-plugin-desktop-beta.desktop')
+  const copy = join(home, '.local', 'share', 'applications', 'dsh-plugin-desktop.desktop')
   expect(sync().changed).toEqual([copy])
   // A package update's new entry reaches the copy on the next launch.
   writeFileSync(entry, readFileSync(entry, 'utf8').replace('Categories=Development;', 'Categories=Development;IDE;'))

@@ -39,7 +39,7 @@ function workingDirectoryError(code) {
 }
 
 // Stable is frozen on 0.2.1-rc.3, whose catalog is not patched.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const entry = runtimePath(workspace)
   test(`${workspace}: skill catalog with a missing project directory`, {
     skip: entry === undefined && 'runtime dependencies are not installed; run corepack yarn install',

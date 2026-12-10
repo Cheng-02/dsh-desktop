@@ -35,7 +35,7 @@ function pluginError(): Error {
 
 it('takes the fail-loud block out of the output around it and names the packages in its stack', () => {
   const report = failLoudReport('uncaughtException', pluginError())
-  const crash = hostCrash(`[wallpaper] frame 120\n${report}[wallpaper] disposing\ndsh-plugin-desktop-beta: shutdown\n`)
+  const crash = hostCrash(`[wallpaper] frame 120\n${report}[wallpaper] disposing\ndsh-plugin-desktop: shutdown\n`)
   expect(crash?.label).toBe('uncaught exception')
   expect(crash?.text.startsWith("dsh: fatal uncaught exception: TypeError: Cannot read properties of undefined (reading 'emit')\n")).toBe(true)
   expect(crash?.text).toContain('[cause]: Error: socket closed')

@@ -206,7 +206,7 @@ export function readSidechatCopy(locale: Context['locale'], key: SidechatCopyKey
 function installSidechatGuideStyles(): () => void {
   if (typeof document === 'undefined') return () => {}
   const style = document.createElement('style')
-  style.dataset.plugin = 'dsh-plugin-desktop-beta/sidechat-guide'
+  style.dataset.plugin = 'dsh-plugin-desktop/sidechat-guide'
   style.textContent = STYLES
   document.head.append(style)
   return () => style.remove()

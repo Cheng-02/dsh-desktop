@@ -20,7 +20,7 @@ import {
 /** Escape printable text following an `echo(` batch builtin. */
 function escapeBatchText(value: string): string {
   if (/\r|\n/.test(value)) {
-    throw new Error('dsh-plugin-desktop-beta: terminal Windows welcome text must not contain newlines')
+    throw new Error('dsh-plugin-desktop: terminal Windows welcome text must not contain newlines')
   }
   return value
     .replaceAll('^', '^^')

@@ -212,7 +212,7 @@ it('downloads a Next installer through the injected artifact transport', async (
   expect(options.prepare).toHaveBeenCalledOnce()
 })
 it('keeps Windows installers in the system temporary directory, which no sandbox workspace may contain', () => {
-  expect(updateDownloadDirectory('win32')).toBe(join(tmpdir(), 'dsh-plugin-desktop-beta-updates'))
+  expect(updateDownloadDirectory('win32')).toBe(join(tmpdir(), 'dsh-plugin-desktop-updates'))
   expect(updateDownloadDirectory('darwin')).toBeUndefined()
   expect(updateDownloadDirectory('linux')).toBeUndefined()
 })

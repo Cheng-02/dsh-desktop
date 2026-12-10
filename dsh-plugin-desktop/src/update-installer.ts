@@ -72,7 +72,7 @@ export const MAC_UPDATE_SCRIPT = [
 /** Check both bundle identity and embedded SemVer before validating the signature. */
 export function assertNextMacBundle(identifier: string, manifest: unknown, version: string): void {
   if (identifier.trim() !== NEXT_APP_ID || !manifest || typeof manifest !== 'object'
-    || (manifest as { name?: unknown }).name !== 'dsh-plugin-desktop-beta' || (manifest as { version?: unknown }).version !== version) {
+    || (manifest as { name?: unknown }).name !== 'dsh-plugin-desktop' || (manifest as { version?: unknown }).version !== version) {
     throw new Error('The downloaded application does not match this Next release')
   }
 }

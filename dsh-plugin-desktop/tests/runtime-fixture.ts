@@ -41,7 +41,7 @@ export function writeApplication(root: string, release = FIXTURE_RELEASE): void 
   }
   mkdirSync(join(root, 'lib'), { recursive: true })
   writeFileSync(join(root, 'lib', 'main.js'), 'export {}\n')
-  writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'dsh-plugin-desktop-beta', version: release.version, type: 'module',
+  writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'dsh-plugin-desktop', version: release.version, type: 'module',
     dependencies: Object.fromEntries(FIXTURE_SHARED.map(name => [name, '*'])) }) + '\n')
 }
 

@@ -31,7 +31,7 @@ function installed(require, specifier) {
   }
 }
 
-const typescript = installed(createRequire(resolve('dsh-plugin-desktop-beta/package.json')), 'typescript')
+const typescript = installed(createRequire(resolve('dsh-plugin-desktop/package.json')), 'typescript')
 const ts = typescript === undefined ? undefined : createRequire(import.meta.url)(typescript)
 
 /**
@@ -86,7 +86,7 @@ function gatewayEnvironment(start, env) {
 }
 
 // Stable is frozen on 0.2.1-rc.3, which hides none of these bundles and has no LiveShare.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const manifest = JSON.parse(readFileSync(resolve(workspace, 'package.json'), 'utf8'))
   const require = createRequire(resolve(workspace, 'package.json'))
   const catalog = installed(require, '@deepseek-ai/dsh-official-bundles')

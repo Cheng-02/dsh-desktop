@@ -33,7 +33,7 @@ function runtimePaths(workspace) {
 }
 
 // Carry the sandbox-local hunk of patches/dsh-sandbox-local@<version>.patch to every new runtime.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const paths = runtimePaths(workspace)
   test(`${workspace}: the bwrap workspace-write profile re-exposes the AppImage runner mount`, {
     skip: paths === undefined && 'runtime dependencies are not installed; run corepack yarn install',

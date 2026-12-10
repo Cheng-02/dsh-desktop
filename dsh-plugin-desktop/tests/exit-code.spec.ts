@@ -27,7 +27,7 @@ it('explains known codes and signals in both languages', () => {
 })
 
 it('labels the last Host stderr as possibly unrelated instead of presenting it as the cause (#1511)', () => {
-  const output = 'dsh-plugin-desktop-beta: outbound proxy = none\n(node:355644) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.'
+  const output = 'dsh-plugin-desktop: outbound proxy = none\n(node:355644) [DEP0180] DeprecationWarning: fs.Stats constructor is deprecated.'
   expect(hostExitDetail({ code: 3221225477, signal: null, output }, 'zh')).toBe(
     '插件服务进程已退出，退出码 0xC0000005（3221225477，STATUS_ACCESS_VIOLATION）：原生代码访问冲突（崩溃）\n\n'
     + `退出前最后的 stderr 输出（可能与退出原因无关）：\n${output}`)

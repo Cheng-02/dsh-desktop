@@ -21,6 +21,6 @@ export function installWindowsCliSignals(): void {
   const install = kernel.func('int __stdcall SetConsoleCtrlHandler(DshCliConsoleHandler *handler, int add)')
   if (!install(handler, 1)) {
     koffi.unregister(handler)
-    throw new Error('dsh-plugin-desktop-beta: cannot register the Windows console handler')
+    throw new Error('dsh-plugin-desktop: cannot register the Windows console handler')
   }
 }

@@ -4,7 +4,7 @@
 
 ## What this is
 
-A personal DSH Desktop build: the community edition's beta channel has been **promoted** to the stable identity, and the runtime is pinned to DeepSeek Harness **pre-releases**. When upstream publishes a new pre, this build is repackaged immediately instead of waiting for the community maintainer.
+A personal DSH Desktop build: the community edition's pre-release channel has been unified under the stable identity, and the runtime is pinned to DeepSeek Harness **pre-releases**. When upstream publishes a new pre, this build is repackaged immediately instead of waiting for the community maintainer.
 
 | Item | Value |
 | --- | --- |
@@ -37,7 +37,7 @@ git fetch upstream
 git merge upstream/master
 ```
 
-Conflicts concentrate in `dsh-plugin-desktop-beta/`: this repository renamed that directory to `dsh-plugin-desktop`, so take the new features and keep this repository's directory names.
+Conflicts concentrate in `dsh-plugin-desktop/`: this repository renamed that directory to `dsh-plugin-desktop`, so take the new features and keep this repository's directory names.
 
 ## Documentation
 
@@ -117,7 +117,7 @@ Unlike many other projects, this project itself is a DSH [plugin](docs/plugin-de
 
 This repository is a personal fork of [anywhere-labs/dsh-desktop](https://github.com/anywhere-labs/dsh-desktop). The shell code comes from that project (MIT); the runtime comes from [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness).
 
-Upstream provides the agent, tools, sessions, Web UI and plugin system. This fork only does three things: promote the beta identity to stable, pin the runtime to upstream pre-releases, and package it.
+Upstream provides the agent, tools, sessions, Web UI and plugin system. This fork only does three things: unify the pre-release identity as stable, pin the runtime to upstream pre-releases, and package it.
 
 ## Thanks
 
@@ -125,30 +125,13 @@ Thanks to [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness), [
 
 ## Development
 
-Desktop source lives in `dsh-plugin-desktop/`. The outer repository uses Yarn, while the pinned `deepseek-harness/` submodule keeps its own pnpm workspace. From the repository root:
+    corepack yarn install
+    corepack yarn build
+    node scripts/package.ts win
 
-```sh
-git submodule update --init --recursive
-corepack yarn install --immutable
-corepack yarn dev
-```
+Prerequisites: Node >= 24.22, yarn 4.18 via corepack, an initialized submodule (`git submodule update --init --recursive`); Windows packaging also needs MSVC (native texture addons) and the .NET 10 SDK (Computer Use helper).
 
-For faster local iteration without refreshing `dshmarket` and Agents Anywhere on every run, use `corepack yarn fast:dev` (`fast:dev:beta` for Beta, `fast:dev:next` for Next, `fast:dev:stable` for Stable) and `corepack yarn fast:build`. Use `corepack yarn check` for the headless gate. The [architecture](docs/architecture.en.md) and package [`README`](dsh-plugin-desktop/README.md) describe the full build, test, and release boundaries. See [CONTRIBUTING.en.md](CONTRIBUTING.en.md) for how to contribute.
-
-### Local development and native toolchains (Windows / macOS)
-
-Beta and Next compile 3 Node-API 8 shared-texture addons (`shared-texture-hop`, `shared-texture-ingress`, `frame-forwarding`) from the pinned upstream checkout for native Office read-only preview (cached under `.desktop-build/textures-cache/` in each workspace).
-
-- **Windows full builds / checks / packaging**: `corepack yarn build`, `corepack yarn check`, and Windows packaging (`corepack yarn dist:win*`) require **Visual Studio 2022 Build Tools** (or Visual Studio) with the **"Desktop development with C++"** workload (`Microsoft.VisualStudio.Workload.VCTools`, architecture component `Microsoft.VisualStudio.Component.VC.Tools.x86.x64` for x64 or `Microsoft.VisualStudio.Component.VC.Tools.ARM64` for arm64, and a Windows 10/11 SDK). Windows installer and portable packaging also require the **.NET 10 SDK** to publish the official Windows Computer Use helper.
-- **macOS**: full builds use `clang++` from Xcode Command Line Tools.
-- **Local `dev` launches on Windows / macOS**: `corepack yarn dev` (as well as `dev:beta`, `dev:next`, and `fast:dev*`) compiles and caches the shared-texture addons when the C++ toolchain is present; if MSVC or Xcode Command Line Tools is missing, `dev` warns and continues launching (Office preview falls back to PDF and spreadsheet previews). Similarly, Windows `dev` launches skip the official Windows Computer Use helper when the .NET 10 SDK is absent. Stable (`dsh-plugin-desktop` / `dev:stable`) does not build shared-texture addons.
-
-### macOS microphone permission
-
-Stable, Beta, and Next sign the main application and the Electron Helpers directly with
-`deepseek-harness/apps/desktop/scripts/macos-entitlements.plist` from the pinned upstream checkout. After a submodule update, packaging picks up the matching entitlements automatically, so no local copy is maintained; initialize the submodule before packaging. Each edition's macOS configuration keeps its own product-specific microphone usage description.
-
-Voice input triggers system consent through the upstream recording flow. The voice plugin no longer has a separate permission button, and Stable/Beta no longer install a microphone permission request bridge or interceptor.
+A single product is shipped: `dsh-plugin-desktop`.
 
 ## License
 

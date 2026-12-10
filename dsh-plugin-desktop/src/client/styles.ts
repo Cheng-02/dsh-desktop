@@ -43,7 +43,7 @@ html[data-platform='darwin'] [data-plugin-bar][data-natural] [data-window-drag]:
 
 export function installWindowStyles(): () => void {
   const style = document.createElement('style')
-  style.dataset.plugin = 'dsh-plugin-desktop-beta/window-controls'
+  style.dataset.plugin = 'dsh-plugin-desktop/window-controls'
   style.textContent = STYLES
   document.head.append(style)
   return () => style.remove()

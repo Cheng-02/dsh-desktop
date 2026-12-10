@@ -91,7 +91,7 @@ function certificateError(
 ): DesktopLanHttpsCertificateError {
   return new DesktopLanHttpsCertificateError(
     code,
-    `dsh-plugin-desktop-beta: ${message}`,
+    `dsh-plugin-desktop: ${message}`,
     cause === undefined ? {} : { cause },
   )
 }

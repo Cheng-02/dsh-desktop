@@ -10,7 +10,7 @@ import { runInNewContext } from 'node:vm'
 // Without an install there is neither TypeScript nor the conversation package to read, so skip there.
 function loadTypeScript() {
   try {
-    return createRequire(resolve('dsh-plugin-desktop-beta/package.json'))('typescript')
+    return createRequire(resolve('dsh-plugin-desktop/package.json'))('typescript')
   } catch (error) {
     if (error?.code === 'MODULE_NOT_FOUND' && String(error.message).includes("'typescript'")) return undefined
     throw error
@@ -51,7 +51,7 @@ const invalidDrafts = [undefined, null, 42, true, [], {}, { text: 7, references:
 // Each workspace follows its own upstream.json channel runtime.
 const workspaceVersions = {
   'dsh-plugin-desktop': '0.2.1-rc.3',
-  'dsh-plugin-desktop-beta': '0.2.3-alpha.4',
+  'dsh-plugin-desktop': '0.2.3-alpha.4',
   'dsh-desktop-next': '0.2.3-alpha.4',
 }
 

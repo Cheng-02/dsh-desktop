@@ -957,7 +957,7 @@ it('handles browser Service settings actions in headless mode without native dia
     const exported = await handler!({ action: 'diagnostics' }) as { file: string; filename: string }
     expect(fixture.exportTo).toHaveBeenCalledWith(exported.file, expect.objectContaining({ selected: 'desktop' }), undefined)
     expect(exported.file).toMatch(/web-diagnostics-.*\.json$/u)
-    expect(exported.filename).toMatch(/^dsh-plugin-desktop-beta-diagnostics-\d+\.json$/u)
+    expect(exported.filename).toMatch(/^dsh-plugin-desktop-diagnostics-\d+\.json$/u)
 
     // Deferred restart & profile switch schedule cleanly without native dialogs and preserve headless relaunch args.
     vi.useFakeTimers({ shouldClearNativeTimers: true })
@@ -2294,7 +2294,7 @@ it('reveals the saved failure report, explains a missing one, and clears the pre
     const command = fixture.handlers.get('dsh-next:command')!
     const { shell } = await import('electron')
     const logs = join(home, 'logs')
-    const report = join(logs, 'dsh-plugin-desktop-beta-failure-2026-10-29T10-30-00-000Z-host-boot.log')
+    const report = join(logs, 'dsh-plugin-desktop-failure-2026-10-29T10-30-00-000Z-host-boot.log')
     mkdirSync(logs, { recursive: true })
     writeFileSync(report, 'report')
     fixture.runtime!.actionFailure = 'Diagnostics export failed'

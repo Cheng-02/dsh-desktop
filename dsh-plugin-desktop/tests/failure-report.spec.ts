@@ -9,7 +9,7 @@ afterEach(async () => { await Promise.all(directories.splice(0).map(directory =>
 
 const base: FailureReportInput = {
   time: new Date('2026-10-29T10:30:00.000Z'), stage: 'host-boot',
-  failure: 'dsh-plugin-desktop-beta: startup failed: 1 required plugin did not activate',
+  failure: 'dsh-plugin-desktop: startup failed: 1 required plugin did not activate',
   facts: [['run', 'run-1'], ['version', '2.0.21-beta.1']],
   log: '2026-10-29T10:29:59.000Z [info] [desktop] host.start.start\n',
 }
@@ -17,7 +17,7 @@ const base: FailureReportInput = {
 it('renders the failure with the Host diagnostic or the shell error details, masking secrets', () => {
   const host = renderFailureReport({ ...base, hostDiagnostic: 'StartupError: startup failed\nConfiguration file: /profiles/desktop/cordis.yml\nAuthorization: Bearer abcdef' })
   expect(host).toContain('time: 2026-10-29T10:30:00.000Z\nstage: host-boot\nrun: run-1\nversion: 2.0.21-beta.1\n')
-  expect(host).toContain('--- failure (as shown in the recovery assistant) ---\ndsh-plugin-desktop-beta: startup failed: 1 required plugin did not activate\n')
+  expect(host).toContain('--- failure (as shown in the recovery assistant) ---\ndsh-plugin-desktop: startup failed: 1 required plugin did not activate\n')
   expect(host).toContain('--- Host diagnostic (as reported by the Host process) ---\nStartupError: startup failed\nConfiguration file: /profiles/desktop/cordis.yml\nAuthorization: Bearer ****\n')
   expect(host).toContain('--- recent log (oldest first) ---\n2026-10-29T10:29:59.000Z [info] [desktop] host.start.start\n')
   expect(host).not.toContain('--- error details ---')

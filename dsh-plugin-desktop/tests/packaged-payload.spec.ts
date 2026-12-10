@@ -270,13 +270,13 @@ it('requires the manifest copy earlier updaters read beside the archive on macOS
     copyFileSync(join(app, 'package.json'), shim)
     expect(() => check()).not.toThrow()
     expect(() => check('win32')).toThrow(/must not ship an unpacked application directory/u)
-    expect(() => check('darwin', '9.9.9-beta.1')).toThrow(/names dsh-plugin-desktop-beta 2\.0\.0-beta\.1, not dsh-plugin-desktop-beta 9\.9\.9-beta\.1/u)
+    expect(() => check('darwin', '9.9.9-beta.1')).toThrow(/names dsh-plugin-desktop 2\.0\.0-beta\.1, not dsh-plugin-desktop 9\.9\.9-beta\.1/u)
     // Anything beside the copy would make the directory an unpacked application again.
     writeFileSync(join(resources, 'app', 'main.js'), 'export {}\n')
     expect(() => check()).toThrow(/may hold only package\.json/u)
     rmSync(join(resources, 'app', 'main.js'))
     // The copy is the archived manifest itself, not a hand-written one, and a regular file of bounded size.
-    writeFileSync(shim, JSON.stringify({ name: 'dsh-plugin-desktop-beta', version: FIXTURE_RELEASE.version }))
+    writeFileSync(shim, JSON.stringify({ name: 'dsh-plugin-desktop', version: FIXTURE_RELEASE.version }))
     expect(() => check()).toThrow(/differs from the archived application manifest/u)
     rmSync(shim)
     if (unix) {

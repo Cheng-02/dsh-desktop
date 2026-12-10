@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { BETA_MIRROR_CHECK, expectedBetaCheck, variantSpecificFiles } from './verify-desktop-variants.mjs'
 import { vitestEntry } from './vitest-entry.mjs'
 
-const betaRoot = resolve(import.meta.dirname, '..', 'dsh-plugin-desktop-beta')
+const betaRoot = resolve(import.meta.dirname, '..', 'dsh-plugin-desktop')
 const MODULE_PATH = /^(?:src|scripts|tests)\/.+\.(?:[cm]?[jt]sx?|css)$/u
 
 /**

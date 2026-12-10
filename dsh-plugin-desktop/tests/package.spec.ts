@@ -22,7 +22,7 @@ it('archives the application like upstream Desktop while keeping fuses and nativ
   const next = read('../package.json'); const stable = read('../../dsh-plugin-desktop/package.json')
   expect(next.version).toBe('2.0.24-beta.4')
   expect(next.desktopName).toBe(`${next.build.linux.executableName}.desktop`)
-  expect(next.repository).toEqual({ type: 'git', url: stable.repository.url, directory: 'dsh-plugin-desktop-beta' })
+  expect(next.repository).toEqual({ type: 'git', url: stable.repository.url, directory: 'dsh-plugin-desktop' })
   expect(next.build.appId).toBe('ai.deepseek.dsh.desktop.beta')
   expect(next.build.asar).toBe(true)
   for (const platform of ['mac', 'win', 'linux']) expect(next.build[platform].asar, platform).toBeUndefined()

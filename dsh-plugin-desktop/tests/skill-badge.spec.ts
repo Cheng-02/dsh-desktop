@@ -40,7 +40,7 @@ function fixture(options: { unpacked?: boolean; runtimeName?: string; format?: '
   mkdirSync(join(runtime, REGISTRY, 'lib'), { recursive: true })
   writeFileSync(join(runtime, REGISTRY, 'package.json'), JSON.stringify({ name: '@deepseek-ai/dsh-skill', type: format, main: 'lib/index.js' }))
   writeFileSync(join(runtime, REGISTRY, 'lib', 'index.js'), format === 'module' ? `${HERE}\nexport const registry = here\n` : 'module.exports = { registry: __dirname }\n')
-  writeFileSync(join(runtime, 'package.json'), JSON.stringify({ name: 'dsh-plugin-desktop-beta' }))
+  writeFileSync(join(runtime, 'package.json'), JSON.stringify({ name: 'dsh-plugin-desktop' }))
   // The loader imports the provider by name from the application root.
   const require: (specifier: string) => unknown = createRequire(join(runtime, 'package.json'))
   const hook = installSkillBadgeResolution(runtime)!

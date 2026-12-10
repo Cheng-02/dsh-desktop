@@ -225,7 +225,7 @@ describe('official inventory projection', () => {
     expect(marketInstallationView(bundle('@deepseek-ai/dsh-plugin-from-npm'))).toBeUndefined()
     expect(marketInstallationView(bundle('shipped-plugin', { availability: 'installation', installed: false }))).toBeUndefined()
     // Desktop's own bundles, including the markets and the remote-control bridge, never appear in the Market.
-    for (const name of ['dsh-community-market', 'dshmarket', '@agents-anywhere/dsh-bridge-next', 'dsh-desktop-next', 'dsh-plugin-desktop', 'dsh-plugin-desktop-beta']) {
+    for (const name of ['dsh-community-market', 'dshmarket', '@agents-anywhere/dsh-bridge-next', 'dsh-desktop-next', 'dsh-plugin-desktop', 'dsh-plugin-desktop']) {
       expect(marketInstallationView(bundle(name))).toBeUndefined()
     }
     // A selected bundle without a dependency is still part of the profile; an unselected one is not.

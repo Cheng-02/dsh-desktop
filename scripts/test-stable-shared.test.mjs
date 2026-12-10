@@ -6,7 +6,7 @@ import { stableSharedSpecs } from './test-stable-shared.mjs'
 test('selects the Stable specs whose Stable imports all lie in the closure Next and Beta reach', () => {
   const sources = new Map([
     ['dsh-desktop-next/src/main.ts', "import { a } from '../../dsh-plugin-desktop/src/a.ts'\n"],
-    ['dsh-plugin-desktop-beta/scripts/package.ts', "const { s } = await import('../../dsh-plugin-desktop/scripts/s.mjs')\n"],
+    ['dsh-plugin-desktop/scripts/package.ts', "const { s } = await import('../../dsh-plugin-desktop/scripts/s.mjs')\n"],
     ['dsh-plugin-desktop/src/a.ts', "import { b } from './b.ts'\nexport const a = b\n"],
     ['dsh-plugin-desktop/src/b.ts', 'export const b = 1\n'],
     ['dsh-plugin-desktop/src/stable-only.ts', "import { b } from './b.ts'\nexport const c = b\n"],

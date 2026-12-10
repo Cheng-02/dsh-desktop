@@ -362,7 +362,7 @@ process.stderr.write("plugin started\\n" + report + "plugin teardown\\n".repeat(
 
   it('records a fail-loud crash with the packages in its stack before the exit it causes', async () => {
     const runtime = projectWithHost(`
-const report = "dsh-plugin-desktop-beta: fatal uncaught exception: TypeError: tick failed\\n    at tick (/profile/node_modules/.pnpm/dsh-flaky@2.1.0/node_modules/dsh-flaky/lib/index.js:4:7)\\n"
+const report = "dsh-plugin-desktop: fatal uncaught exception: TypeError: tick failed\\n    at tick (/profile/node_modules/.pnpm/dsh-flaky@2.1.0/node_modules/dsh-flaky/lib/index.js:4:7)\\n"
 process.stderr.write(report + "[flaky] disposing\\n", () => { process.exitCode = 1; process.disconnect() })
 `)
     const diagnostic = vi.fn()
@@ -373,7 +373,7 @@ process.stderr.write(report + "[flaky] disposing\\n", () => { process.exitCode =
     expect(failure.crash?.packages).toEqual(['dsh-flaky@2.1.0'])
     const records = diagnostic.mock.calls.map(([record]) => record).filter(record => record.source === 'host.process')
     expect(records.map(record => record.event).slice(-2)).toEqual(['fatal', 'exit'])
-    expect(records.at(-2)).toMatchObject({ level: 'error', message: 'dsh-plugin-desktop-beta: fatal uncaught exception: TypeError: tick failed',
+    expect(records.at(-2)).toMatchObject({ level: 'error', message: 'dsh-plugin-desktop: fatal uncaught exception: TypeError: tick failed',
       fields: { label: 'uncaught exception', packages: 'dsh-flaky@2.1.0', outsidePackage: 'dsh-flaky@2.1.0' } })
   })
 

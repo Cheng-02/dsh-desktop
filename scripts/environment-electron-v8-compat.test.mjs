@@ -142,7 +142,7 @@ try {
 `
 
 // Stable is frozen on 0.2.1-rc.3 which has no @deepseek-ai/dsh-environment; test Beta and Next.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const resolved = resolveEnvironmentPackage(workspace)
   test(`${workspace}: Electron Host interoperates with standalone Node daemon without modifying daemon.js`, {
     skip: resolved === undefined && 'runtime dependencies are not installed; run corepack yarn install',

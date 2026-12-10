@@ -24,7 +24,7 @@ const target = nextPackagingTarget(process.platform, process.arch)
 function workspace(): { root: string; desktop: string; market: string } {
   const root = mkdtempSync(join(tmpdir(), 'desktop-prepare-'))
   roots.push(root)
-  const desktop = join(root, 'dsh-plugin-desktop-beta')
+  const desktop = join(root, 'dsh-plugin-desktop')
   writeApplication(desktop)
   completeApplication(desktop)
   const modules = join(desktop, 'node_modules')
@@ -172,7 +172,7 @@ it('stops on a missing required dependency and on publish patterns it cannot hon
   writeFileSync(join(market, 'package.json'), JSON.stringify({ name: 'dsh-community-market', version: '0.3.0', files: ['lib/*.js'] }))
   expect(() => publishedEntries(market)).toThrow(/unsupported files pattern "lib\/\*\.js" in dsh-community-market/u)
   rmSync(join(desktop, 'node_modules', 'peer-user'), { recursive: true })
-  expect(() => collectProductionClosure(desktop)).toThrow(/dependency peer-user required by dsh-plugin-desktop-beta is not installed/u)
+  expect(() => collectProductionClosure(desktop)).toThrow(/dependency peer-user required by dsh-plugin-desktop is not installed/u)
 })
 
 it.each(['x64', 'arm64'])('prunes incompatible optional packages and their exclusive dependencies for Windows %s', async (windowsArch) => {

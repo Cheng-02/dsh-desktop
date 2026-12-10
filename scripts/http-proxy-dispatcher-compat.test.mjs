@@ -21,7 +21,7 @@ function proxyPackageDirectory(workspace) {
 }
 
 // Stable is frozen and ships no more releases; only Beta and Next carry the dispatcher patch.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const directory = proxyPackageDirectory(workspace)
   test(`${workspace}: a DIRECT outbound-proxy policy installs the bundled undici dispatcher`, {
     skip: directory === undefined && 'runtime dependencies are not installed; run corepack yarn install',

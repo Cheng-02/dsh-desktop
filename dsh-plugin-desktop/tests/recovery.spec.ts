@@ -49,7 +49,7 @@ it('protects core bundles and backs up all user data on reset without moving Ele
   const manifest = JSON.parse(readFileSync(path, 'utf8'))
   manifest.dsh.profile.bundles.push('my-plugin')
   writeFileSync(path, JSON.stringify(manifest))
-  expect(recovery.bundles('desktop').find(item => item.packageName === 'dsh-plugin-desktop-beta')).toBeUndefined()
+  expect(recovery.bundles('desktop').find(item => item.packageName === 'dsh-plugin-desktop')).toBeUndefined()
   expect(recovery.bundles('desktop').find(item => item.packageName === 'my-plugin')?.action).toBe('uninstall')
   recovery.checkpoint('desktop')
   mkdirSync(join(home, 'electron-user-data'))
@@ -113,7 +113,7 @@ it('refuses a protected, unknown, or already-applied selection change', async ()
 
   for (const [name, selected] of [
     ['dsh-community-market', false],
-    ['dsh-plugin-desktop-beta', false],
+    ['dsh-plugin-desktop', false],
     ['never-installed', false],
     ['my-plugin', true],
   ] as const) {

@@ -31,7 +31,7 @@ function captureScript(stdout) {
 }
 
 // Stable is frozen on the unpatched upstream adapter.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const entry = nativeCommandPath(workspace)
   test(`${workspace}: Windows file association enumeration and open skip broken Shell handlers`, {
     skip: entry === undefined && 'runtime dependencies are not installed; run corepack yarn install',

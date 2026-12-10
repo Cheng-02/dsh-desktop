@@ -113,9 +113,9 @@ export interface DesktopTerminalFiles {
 
 /** Reject values that cannot be represented safely in generated command files. */
 export function assertScriptValue(label: string, value: string): void {
-  if (value.length === 0) throw new Error(`dsh-plugin-desktop-beta: terminal ${label} must not be empty`)
+  if (value.length === 0) throw new Error(`dsh-plugin-desktop: terminal ${label} must not be empty`)
   if (/[\0\r\n]/.test(value)) {
-    throw new Error(`dsh-plugin-desktop-beta: terminal ${label} must not contain NUL or newlines`)
+    throw new Error(`dsh-plugin-desktop: terminal ${label} must not contain NUL or newlines`)
   }
 }
 

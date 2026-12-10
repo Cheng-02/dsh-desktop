@@ -6,8 +6,8 @@ export function runNextPackagingCommand(command: string, args: readonly string[]
   const isRootCheck = cwd === workspaceRoot && command === 'yarn' && args.length === 2 && args[0] === 'run' && args[1] === 'check'
   if (isRootCheck && env.DSH_PACKAGE_CHECK_ALREADY_RAN === '1') return
   const mappedArgs = isRootCheck
-    ? ['workspace', 'dsh-plugin-desktop-beta', 'check:mac-package']
-    : args.map(arg => arg.replaceAll(/dsh-plugin-desktop(?!-beta)/gu, 'dsh-plugin-desktop-beta'))
+    ? ['workspace', 'dsh-plugin-desktop', 'check:mac-package']
+    : args.map(arg => arg.replaceAll(/dsh-plugin-desktop(?!-beta)/gu, 'dsh-plugin-desktop'))
   const result = spawnSync(command, mappedArgs, { cwd, env, stdio: 'inherit' })
   if (result.error) throw result.error
   if (result.status !== 0) throw new Error(`Packaging command failed (${result.status}): ${command}`)

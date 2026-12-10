@@ -11,7 +11,7 @@ export const name = 'desktop-next-startup-entries'
 export const inject = ['loader']
 
 /** Shared by this row's module and the Host entry, which can each be a separate copy of this file. */
-const READER = Symbol.for('dsh-plugin-desktop-beta.startup-entries')
+const READER = Symbol.for('dsh-plugin-desktop.startup-entries')
 /** Mirrors Cordis's const enum FiberState.UNLOADING. */
 const UNLOADING = 5
 

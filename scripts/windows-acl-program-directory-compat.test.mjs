@@ -32,7 +32,7 @@ function bindings(koffi) {
 }
 
 // Carry the assertOutsideProgramDirectory hunk of patches/dsh-sandbox-windows-acl@<version>.patch to every new runtime.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const entry = packageEntry(workspace)
   test(`${workspace}: the ACL write grant refuses workspaces that overlap the program directory`, {
     skip: entry === undefined && 'runtime dependencies are not installed; run corepack yarn install',

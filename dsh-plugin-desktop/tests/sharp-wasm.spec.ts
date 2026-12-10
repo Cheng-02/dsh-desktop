@@ -46,7 +46,7 @@ function runtimeFixture() {
   const root = realpathSync(mkdtempSync(join(tmpdir(), 'desktop-sharp-wasm-')))
   roots.push(root)
   const runtime = join(root, 'runtime')
-  writeManifest(runtime, { name: 'dsh-plugin-desktop-beta' })
+  writeManifest(runtime, { name: 'dsh-plugin-desktop' })
   writeSharpWasmPackage(join(runtime, 'node_modules', SHARP_WASM_PACKAGE), '0.35.5')
   for (const name of ['sharp-linux-x64', 'sharp-libvips-linux-x64', 'sharp-linuxmusl-arm64']) writeNativeLinuxPackage(join(runtime, 'node_modules', '@img', name))
   const hook = installSharpWasmResolution(runtime, 'linux')!

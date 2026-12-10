@@ -76,7 +76,7 @@ async function operationsWritingEmptyChunks(directory) {
 }
 
 // Stable is frozen and ships no more releases, although the root lockfile resolves its copy too.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const copies = serverWsCopies(workspace)
   test(`${workspace}: the Host's WebSocket servers never write an empty payload chunk (#1571)`, {
     skip: copies === undefined && 'runtime dependencies are not installed; run corepack yarn install',

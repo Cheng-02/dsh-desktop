@@ -62,7 +62,7 @@ it('opens an existing Web Profile without recording a Next bundle for other laun
   const path = join(dir, 'package.json')
   const original = JSON.parse(readFileSync(path, 'utf8'))
   original.dsh.profile.bundles = original.dsh.profile.bundles.filter((name: string) =>
-    name !== 'dsh-plugin-desktop-beta' && name !== COMMUNITY_MARKET_PACKAGE)
+    name !== 'dsh-plugin-desktop' && name !== COMMUNITY_MARKET_PACKAGE)
   delete original.dsh.desktopNextPlugins
   delete original.dsh.desktopNextScheduleBundle
   original.custom = 'stable-setting'
@@ -74,9 +74,9 @@ it('opens an existing Web Profile without recording a Next bundle for other laun
   expect(readFileSync(path, 'utf8')).toBe(bytes)
 
   const profile = loadNextProfile(dir, manager.home)
-  expect(profile.layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop-beta')
+  expect(profile.layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop')
   expect(loadProfileDirectory('stable', dir, NEXT_PACKAGE).layers.map(layer => layer.packageName))
-    .not.toContain('dsh-plugin-desktop-beta')
+    .not.toContain('dsh-plugin-desktop')
   const adopted = JSON.parse(readFileSync(path, 'utf8'))
   expect(adopted.custom).toBe('stable-setting')
   expect(adopted.dsh.profile.bundles).toEqual(original.dsh.profile.bundles)
@@ -381,14 +381,14 @@ it('composes optional AA and Market while retaining the official Web layout', ()
   expect(rows.some(row => row.name === '@deepseek-ai/dsh-computer-use' && !row.disabled)).toBe(true)
   expect(rows.some(row => row.name === '@deepseek-ai/dsh-experimental-computer-use-cua-driver-native' && row.disabled)).toBe(true)
   // Client module discovery requires a package root, not the previous /extensions subpath.
-  expect(rows.find(row => row.id === 'desktop-next-capabilities')?.name).toBe('dsh-plugin-desktop-beta')
+  expect(rows.find(row => row.id === 'desktop-next-capabilities')?.name).toBe('dsh-plugin-desktop')
   const overlayPath = join(dir, 'desktop-next.cordis.patch.json')
   const overlays = [fileURLToPath(new URL('../host.cordis.patch.yml', import.meta.url)), overlayPath]
   const reread = readNextProfilePatches(dir, manager.home, overlays)
   const reconciled = composeEntries([reread])
   expect(reconciled.some(row => row.name === 'dsh-community-market' && !row.disabled)).toBe(true)
   expect(reconciled.find(row => row.id === 'webserver')?.disabled).toBe(true)
-  expect(reconciled.some(row => row.name === 'dsh-plugin-desktop-beta/webserver' && !row.disabled)).toBe(true)
+  expect(reconciled.some(row => row.name === 'dsh-plugin-desktop/webserver' && !row.disabled)).toBe(true)
   writeFileSync(profile.patchPath, '- id: ui-sidebar-browser\n  disabled: true\n- id: computer-use-cua-driver-native\n  disabled: false\n')
   const updated = composeEntries([readNextProfilePatches(dir, manager.home, overlays)])
   expect(updated.find(row => row.id === 'ui-sidebar-browser')?.disabled).toBe(true)
@@ -431,7 +431,7 @@ it('shares AA defaults across Profiles and replaces legacy generated state overr
 it('refuses to overwrite an unmanaged bundle fallback', () => {
   const manager = profiles()
   const dir = manager.ensure('desktop')
-  mkdirSync(join(manager.home, 'profiles', 'node_modules', 'dsh-plugin-desktop-beta'), { recursive: true })
+  mkdirSync(join(manager.home, 'profiles', 'node_modules', 'dsh-plugin-desktop'), { recursive: true })
   expect(() => loadNextProfile(dir, manager.home)).toThrow('unmanaged package')
 })
 
@@ -458,7 +458,7 @@ it('migrates legacy switches once and preserves later official plugin selections
   const file = join(dir, 'package.json')
   const manifest = JSON.parse(readFileSync(file, 'utf8'))
   delete manifest.dsh.desktopNextPlugins
-  manifest.dsh.profile.bundles = [...WEB_BUNDLES, 'dsh-plugin-desktop-beta', DSH_MARKET_PACKAGE]
+  manifest.dsh.profile.bundles = [...WEB_BUNDLES, 'dsh-plugin-desktop', DSH_MARKET_PACKAGE]
   manifest.dependencies = { 'my-plugin': '1.0.0' }
   manifest.custom = 'keep'
   writeFileSync(file, JSON.stringify(manifest))
@@ -467,9 +467,9 @@ it('migrates legacy switches once and preserves later official plugin selections
   expect(manager.features('desktop')).toEqual({ market: false, remoteControl: true, dshMarket: true })
   const migrated = JSON.parse(readFileSync(file, 'utf8'))
   expect(migrated).toMatchObject({ dependencies: manifest.dependencies, custom: 'keep' })
-  expect(migrated.dsh.profile.bundles).not.toContain('dsh-plugin-desktop-beta')
+  expect(migrated.dsh.profile.bundles).not.toContain('dsh-plugin-desktop')
   expect(loadProfileDirectory('stable', dir, NEXT_PACKAGE).layers.map(layer => layer.packageName))
-    .not.toContain('dsh-plugin-desktop-beta')
+    .not.toContain('dsh-plugin-desktop')
   expect(readdirSync(join(manager.home, 'recovery'))).toHaveLength(1)
   // The official manager writes the bundle list, with no shell feature flag write.
   loadNextProfile(dir, manager.home)
@@ -631,7 +631,7 @@ it('still loads the Profile when the projection sweep fails', () => {
   })
   const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
   try {
-    expect(loadNextProfile(dir, manager.home).layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop-beta')
+    expect(loadNextProfile(dir, manager.home).layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop')
     expect(sweep).toHaveBeenCalledWith(dir)
     expect(stderr).toHaveBeenCalledWith(expect.stringContaining('could not remove dsh 0.1.5 link projections'))
   } finally { sweep.mockRestore(); stderr.mockRestore() }
@@ -772,7 +772,7 @@ it('still loads the Profile when pnpm cannot remove on-demand bundles of another
   const pnpm = fakePnpm(manager.home, 'ERR_PNPM_FAKE no offline metadata')
   const stderr = vi.spyOn(process.stderr, 'write').mockImplementation(() => true)
   try {
-    expect(loadNextProfile(dir, manager.home, NEXT_PACKAGE, pnpm.invocation).layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop-beta')
+    expect(loadNextProfile(dir, manager.home, NEXT_PACKAGE, pnpm.invocation).layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop')
     expect(pnpm.calls()).toHaveLength(1)
     expect(readFileSync(join(dir, 'package.json'), 'utf8')).toBe(before)
     expect(stderr).toHaveBeenCalledWith(expect.stringMatching(/could not remove on-demand bundles of another DSH release from Profile desktop: .*ERR_PNPM_FAKE/u))
@@ -800,12 +800,12 @@ it('leaves no Profile link into an archived installation and points the AA bridg
   // A development launch left its link behind; the archived application removes it.
   const modules = join(manager.home, 'profiles', 'node_modules')
   mkdirSync(modules, { recursive: true })
-  const link = join(modules, 'dsh-plugin-desktop-beta')
+  const link = join(modules, 'dsh-plugin-desktop')
   symlinkSync(dirname(NEXT_PACKAGE), link, 'junction')
   const profile = loadNextProfile(dir, manager.home, join(archive, 'package.json'))
   expect(profile.layers.map(layer => layer.packageName), JSON.stringify(profile.skippedBundles)).toContain(AA_PACKAGE)
   expect(lstatSync(link, { throwIfNoEntry: false })).toBeUndefined()
-  expect(profile.layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop-beta')
+  expect(profile.layers.map(layer => layer.packageName)).toContain('dsh-plugin-desktop')
   const overlay = JSON.parse(readFileSync(join(dir, 'desktop-next.cordis.patch.json'), 'utf8')) as { id: string; config: Record<string, string> }[]
   const unpacked = join(resources, 'app.asar.unpacked', 'node_modules')
   expect(overlay).toEqual([{ id: 'agents-anywhere-bridge-next', config: {

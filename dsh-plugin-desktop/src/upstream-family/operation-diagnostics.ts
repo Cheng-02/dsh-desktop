@@ -165,7 +165,7 @@ function observeOutput(stream: Readable, tail: OutputTail): void {
 export function recordPluginCommands(ctx: Context, runner: PackageRunner, record: (input: LogInput) => void): PackageRunner {
   const report = (command: PluginCommand): void => {
     ctx.parallel('desktop/plugin-command', command).catch((_error: unknown) => {
-      console.error('dsh-plugin-desktop-beta: plugin command diagnostic delivery failed')
+      console.error('dsh-plugin-desktop: plugin command diagnostic delivery failed')
     })
   }
   return {

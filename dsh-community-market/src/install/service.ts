@@ -47,7 +47,7 @@ const ACTIVATION_GRACE_MS = 5000
 const ACTIVATION_POLL_MS = 250
 const BLOCKED_PRODUCT_PACKAGES = new Set([
   'dsh-plugin-desktop',
-  'dsh-plugin-desktop-beta',
+  'dsh-plugin-desktop',
   'dsh-desktop-next',
   'dsh-community-market',
 ])

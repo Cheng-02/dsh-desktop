@@ -133,7 +133,7 @@ describe('Desktop LAN HTTPS certificates', () => {
       throw new Error('expected certificate setup to fail')
     } catch (error) {
       expect(lanHttpsCertificateDiagnostic(error)).toBe(
-        'LAN HTTPS certificate setup failed (certificate-unavailable): dsh-plugin-desktop-beta: LAN HTTPS private-key protection check failed.',
+        'LAN HTTPS certificate setup failed (certificate-unavailable): dsh-plugin-desktop: LAN HTTPS private-key protection check failed.',
       )
       expect(lanHttpsCertificateDiagnostic(error)).not.toContain(privateCause.message)
     }

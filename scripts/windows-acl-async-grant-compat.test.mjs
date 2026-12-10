@@ -73,7 +73,7 @@ async function waitFor(predicate, timeoutMs = 2_000) {
   return predicate()
 }
 
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const sandboxEntry = resolveInWorkspace(workspace, SANDBOX_LOCAL)
   const runnerEntry = resolveInWorkspace(workspace, ACL_RUNNER)
   const aclEntry = resolveInWorkspace(workspace, ACL_PACKAGE)

@@ -11,7 +11,7 @@ import { extname, join, resolve } from 'node:path'
 import { BETA_ON_DEMAND, OFFICIAL_IM_BUNDLE, OFFICIAL_OAR_SUBAGENTS } from '../../src/upstream-family-labels.ts'
 
 const root = resolve(import.meta.dirname, '../../..')
-const require = createRequire(join(root, 'dsh-plugin-desktop-beta/package.json'))
+const require = createRequire(join(root, 'dsh-plugin-desktop/package.json'))
 // The existing Vite toolchain supplies the source-map editor and composer.
 const MagicString = require('magic-string')
 const remapping = require('@jridgewell/remapping')

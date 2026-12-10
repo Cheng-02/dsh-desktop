@@ -13,7 +13,7 @@ const plain = value => JSON.parse(JSON.stringify(value))
 
 function loadTypeScript() {
   try {
-    return createRequire(resolve(REPO, 'dsh-plugin-desktop-beta/package.json'))('typescript')
+    return createRequire(resolve(REPO, 'dsh-plugin-desktop/package.json'))('typescript')
   } catch (error) {
     if (error?.code === 'MODULE_NOT_FOUND' && String(error.message).includes("'typescript'")) return undefined
     throw error
@@ -106,7 +106,7 @@ function findAll(root, predicate) {
   return out
 }
 
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   test(`${workspace}: dsh-im-bundle locales advertise Telegram`, () => {
     const req = createRequire(resolve(REPO, workspace, 'package.json'))
     const bundleDir = dirname(req.resolve('@deepseek-ai/dsh-im-bundle/package.json'))

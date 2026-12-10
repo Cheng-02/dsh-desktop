@@ -34,7 +34,7 @@ function takeDefaultProfile(environment: NodeJS.ProcessEnv): string | undefined 
     if (key.toUpperCase() !== DEFAULT_PROFILE) continue
     const value = environment[key]
     if (value !== undefined && profileName !== undefined && value !== profileName) {
-      throw new Error('dsh-plugin-desktop-beta: conflicting default profile environment values')
+      throw new Error('dsh-plugin-desktop: conflicting default profile environment values')
     }
     profileName ??= value
     delete environment[key]
@@ -71,7 +71,7 @@ export function desktopCliProfileManifestUrl(
   // check at the Desktop process boundary so an upstream contract regression
   // cannot turn a CLI flag into an arbitrary module-resolution anchor.
   if (dirname(profileDirectory) !== profileRoot) {
-    throw new Error(`dsh-plugin-desktop-beta: unsafe CLI profile path for ${JSON.stringify(profileName)}`)
+    throw new Error(`dsh-plugin-desktop: unsafe CLI profile path for ${JSON.stringify(profileName)}`)
   }
   return pathToFileURL(join(profileDirectory, 'package.json')).href
 }
@@ -125,7 +125,7 @@ export function deliverWindowsConsoleSignals(
 ): void {
   if (platform !== 'win32') return
   try { install() } catch (cause) {
-    warn(`dsh-plugin-desktop-beta: Ctrl+C will end dsh without its own cleanup: ${cause instanceof Error ? cause.message : String(cause)}\n`)
+    warn(`dsh-plugin-desktop: Ctrl+C will end dsh without its own cleanup: ${cause instanceof Error ? cause.message : String(cause)}\n`)
   }
 }
 
@@ -137,7 +137,7 @@ function isDirectExecution(): boolean {
 if (isDirectExecution()) {
   deliverWindowsConsoleSignals()
   void runDesktopDshCli().catch((cause: unknown) => {
-    process.stderr.write(`dsh-plugin-desktop-beta: failed to start packaged dsh: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`)
+    process.stderr.write(`dsh-plugin-desktop: failed to start packaged dsh: ${cause instanceof Error ? cause.stack ?? cause.message : String(cause)}\n`)
     process.exitCode = 1
   })
 }

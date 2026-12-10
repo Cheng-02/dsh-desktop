@@ -258,7 +258,7 @@ export class DesktopDiagnostics {
    * @param renderer - the page sample taken at export time; null when it is unavailable.
    */
   export(state: DesktopState, renderer?: RendererDiagnostics): string {
-    return JSON.stringify({ format: 'dsh-plugin-desktop-beta-diagnostics', version: 3, created: new Date().toISOString(), runId: this.runId,
+    return JSON.stringify({ format: 'dsh-plugin-desktop-diagnostics', version: 3, created: new Date().toISOString(), runId: this.runId,
       application: { version: state.version, platform: state.platform, versions: process.versions },
       runtime: sanitize({ profile: state.selected, profiles: state.profiles, phase: state.phase, safeMode: state.safeMode,
         failure: state.failure, features: state.features, preferences: state.preferences,

@@ -44,7 +44,7 @@ const STYLES = `
  */
 export function installOfficialComputerUseStyles(): () => void {
   const style = document.createElement('style')
-  style.dataset.plugin = 'dsh-plugin-desktop-beta/official-computer-use'
+  style.dataset.plugin = 'dsh-plugin-desktop/official-computer-use'
   style.textContent = STYLES
   document.head.append(style)
   return () => style.remove()

@@ -9,8 +9,8 @@ export const DESKTOP_RELEASE_IDENTITIES = Object.freeze({
   }),
   beta: Object.freeze({
     releaseChannel: 'beta' as const,
-    packageName: 'dsh-plugin-desktop-beta',
-    productName: 'DSH Desktop Beta',
+    packageName: 'dsh-plugin-desktop',
+    productName: 'DSH Desktop',
     appId: 'ai.deepseek.dsh.desktop.beta',
     homeDirectoryName: '.dsh-beta',
   }),

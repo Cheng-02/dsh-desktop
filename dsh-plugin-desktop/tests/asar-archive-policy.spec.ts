@@ -38,7 +38,7 @@ describe('archive path mapping', () => {
     expect(unpackedPath('C:\\Program Files\\DSH Desktop\\resources\\app.asar\\scripts\\node-bin'))
       .toBe('C:\\Program Files\\DSH Desktop\\resources\\app.asar.unpacked\\scripts\\node-bin')
     expect(unpackedPath('/x/app.asar')).toBe('/x/app.asar.unpacked')
-    for (const path of ['/x/app.asar.unpacked/lib/a.js', '/repo/dsh-plugin-desktop-beta/lib/host.js', '/x/node_modules/asar-helper/lib/index.js']) {
+    for (const path of ['/x/app.asar.unpacked/lib/a.js', '/repo/dsh-plugin-desktop/lib/host.js', '/x/node_modules/asar-helper/lib/index.js']) {
       expect(unpackedPath(path)).toBe(path)
     }
   })
@@ -47,7 +47,7 @@ describe('archive path mapping', () => {
     expect(insideArchive('/Applications/DSH Desktop.app/Contents/Resources/app.asar/package.json')).toBe(true)
     expect(insideArchive('C:\\DSH\\resources\\APP.ASAR\\lib\\main.js')).toBe(true)
     expect(insideArchive('/x/app.asar.unpacked/node_modules/pnpm/bin/pnpm.mjs')).toBe(false)
-    expect(insideArchive('/repo/dsh-plugin-desktop-beta/package.json')).toBe(false)
+    expect(insideArchive('/repo/dsh-plugin-desktop/package.json')).toBe(false)
     expect(insideArchive('/x/node_modules/asar-helper/lib/index.js')).toBe(false)
   })
 })

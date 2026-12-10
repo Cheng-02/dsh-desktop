@@ -54,7 +54,7 @@ function byLanguage(value, exceptions = {}) {
 
 // Stable (0.2.1-rc.3) predates bundle detail documents; a workspace whose plugin manager reads them must carry the
 // patch.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const require = createRequire(resolve(workspace, 'package.json'))
   const manager = installed(require, '@deepseek-ai/dsh-plugin-manager/package.json')
   if (manager !== undefined && !Object.hasOwn(JSON.parse(readFileSync(manager, 'utf8')).dependencies ?? {}, DETAIL)) continue

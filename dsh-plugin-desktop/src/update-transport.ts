@@ -46,7 +46,7 @@ export function updateIdleTimeoutMs(environment: NodeJS.ProcessEnv = process.env
   if (value === undefined || value === '') return DEFAULT_IDLE_TIMEOUT_MS
   const parsed = Number(value)
   if (!Number.isSafeInteger(parsed) || parsed < 1000 || parsed > 2_147_483_647) {
-    throw new Error(`dsh-plugin-desktop-beta: ${IDLE_TIMEOUT_VARIABLE} must be an integer from 1000 through 2147483647`)
+    throw new Error(`dsh-plugin-desktop: ${IDLE_TIMEOUT_VARIABLE} must be an integer from 1000 through 2147483647`)
   }
   return parsed
 }

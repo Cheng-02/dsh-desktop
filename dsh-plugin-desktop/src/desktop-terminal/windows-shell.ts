@@ -81,7 +81,7 @@ export function resolveWindowsShell(
       executable,
     }
   }
-  throw new Error('dsh-plugin-desktop-beta: terminal requires pwsh.exe, powershell.exe, or cmd.exe on Windows')
+  throw new Error('dsh-plugin-desktop: terminal requires pwsh.exe, powershell.exe, or cmd.exe on Windows')
 }
 
 /** Convert one selected Windows shell into an argv-only launch. */
@@ -92,7 +92,7 @@ export function windowsShellArgv(
   if (shell.kind === 'cmd') {
     const welcome = files.windowsCmdWelcomePath
     if (welcome === undefined) {
-      throw new Error('dsh-plugin-desktop-beta: terminal did not generate the Windows command prompt welcome script')
+      throw new Error('dsh-plugin-desktop: terminal did not generate the Windows command prompt welcome script')
     }
     return ['/D', '/K', 'call', welcome]
   }
@@ -117,7 +117,7 @@ export function resolveWindowsCommandProcessor(
   const resolveExecutable = options.windowsExecutableResolver ?? defaultWindowsExecutableResolver
   const executable = resolveExecutable('cmd.exe', environment, exists)
   if (executable === undefined) {
-    throw new Error('dsh-plugin-desktop-beta: terminal requires cmd.exe to create a visible Windows console')
+    throw new Error('dsh-plugin-desktop: terminal requires cmd.exe to create a visible Windows console')
   }
   assertScriptValue('cmd.exe executable', executable)
   return executable

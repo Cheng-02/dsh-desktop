@@ -78,9 +78,9 @@ export async function main(): Promise<void> {
     ] : []),
   ])
   // runProfile installs the outbound proxy policy from this environment before any plugin mounts.
-  const { environment, resolution: proxy } = withSystemProxy(loadLayeredEnv('dsh-plugin-desktop-beta'), systemProxy, trustedHosts as string[])
+  const { environment, resolution: proxy } = withSystemProxy(loadLayeredEnv('dsh-plugin-desktop'), systemProxy, trustedHosts as string[])
   // One line on every start, direct included: a connectivity report cannot be answered without it.
-  for (const line of [proxy.summary, ...proxy.diagnostics]) process.stderr.write(`dsh-plugin-desktop-beta: ${maskSecrets(line)}\n`)
+  for (const line of [proxy.summary, ...proxy.diagnostics]) process.stderr.write(`dsh-plugin-desktop: ${maskSecrets(line)}\n`)
   const send = (value: object): Promise<void> => new Promise((resolveSend, reject) => {
     if (!process.connected || !process.send) return resolveSend()
     process.send(value, error => error ? reject(error) : resolveSend())
@@ -246,7 +246,7 @@ export async function main(): Promise<void> {
   if (account !== undefined && !stopping) {
     // A broken watcher only loses the automatic browser hand-off; the dialog still offers the link.
     void watchPlatformLogin(account, (request) => { void send({ type: 'platform-login', ...request }).catch(() => {}) }, accountWatch.signal)
-      .catch((error: unknown) => { if (!accountWatch.signal.aborted) console.error('[dsh-plugin-desktop-beta] platform login watcher stopped', error) })
+      .catch((error: unknown) => { if (!accountWatch.signal.aborted) console.error('[dsh-plugin-desktop] platform login watcher stopped', error) })
   }
 }
 

@@ -302,7 +302,7 @@ export function installSidebarFooterStyles(): () => void {
   } else {
     style = document.createElement('style')
     style.id = STYLE_ID
-    style.dataset.plugin = 'dsh-plugin-desktop-beta'
+    style.dataset.plugin = 'dsh-plugin-desktop'
     style.textContent = CSS
     document.head.appendChild(style)
   }

@@ -457,7 +457,7 @@ try {
   const communityChoice = markets.getByRole('radio', { name: /dsh-community-market/ })
   const dshChoice = markets.getByRole('radio', { name: /dsh-market/ })
   const assertMarketStyles = async stage => {
-    assert.equal(await page.locator('#dsh-desktop-settings-styles').getAttribute('data-plugin'), 'dsh-plugin-desktop-beta',
+    assert.equal(await page.locator('#dsh-desktop-settings-styles').getAttribute('data-plugin'), 'dsh-plugin-desktop',
       `Shared settings CSS belongs to Next ${stage}, never to whichever optional plugin loads next`)
     const styles = await markets.getByRole('radio').evaluateAll(choices => choices.map(choice => ({
       display: getComputedStyle(choice).display,
@@ -1205,7 +1205,7 @@ try {
   recoveryPage.on('pageerror', error => { recoveryErrors.push(error.message); diagnostics.push('Recovery: ' + error.message) })
   recoveryPage.on('console', message => { if (message.type() === 'error') diagnostics.push('Recovery: ' + message.text()) })
   controlState.phase = 'error'; controlState.failure = 'Fixture: invalid Profile manifest <script>unsafe()</script>'
-  const failureReport = 'dsh-plugin-desktop-beta-failure-2026-10-29T10-30-00-000Z-host-boot.log'
+  const failureReport = 'dsh-plugin-desktop-failure-2026-10-29T10-30-00-000Z-host-boot.log'
   controlState.failureReport = { status: 'saved', file: '/fixture/logs/' + failureReport }
   controlState.recovery.repairBackup = { id: 'fixture-repair', created: new Date().toISOString(), fileCount: 2, totalBytes: 96 }
   await recoveryPage.route('http://next-recovery.test/**', async route => {

@@ -89,7 +89,7 @@ it('builds the installer from adapted templates and a copied, signed Windows 7-Z
     installWindowsDirectoryInstaller({ sevenZip: async () => tool })
     installWindowsDirectoryInstaller()
     const signIf = vi.fn(async () => undefined)
-    const context = { outDir: join(directory, 'dist'), packager: { appInfo: { updaterCacheDirName: 'dsh-plugin-desktop-beta-updater' }, signIf } }
+    const context = { outDir: join(directory, 'dist'), packager: { appInfo: { updaterCacheDirName: 'dsh-plugin-desktop-updater' }, signIf } }
     await expect(prototype.computeFinalScript.call(context, template('installer.nsi'))).rejects.toThrow('needs a Windows 7-Zip console')
     const executable = Buffer.alloc(68)
     executable.write('MZ', 0, 'latin1')
@@ -100,7 +100,7 @@ it('builds the installer from adapted templates and a copied, signed Windows 7-Z
     const result = await prototype.computeFinalScript.call(context, template('installer.nsi'))
     const adapted = join(directory, 'dist', '.nsis-directory-installer')
     expect(result.split('\n').slice(0, 3)).toEqual([
-      '!define DSH_UPDATER_CACHE_NAME "dsh-plugin-desktop-beta-updater"',
+      '!define DSH_UPDATER_CACHE_NAME "dsh-plugin-desktop-updater"',
       `!define DSH_SEVENZIP_PATH "${join(adapted, '7za.exe')}"`,
       `!define DSH_SEVENZIP_LICENSE_DIR "${toolset}"`,
     ])

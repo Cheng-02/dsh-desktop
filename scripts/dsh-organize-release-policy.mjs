@@ -5,7 +5,7 @@ import { basename, join } from 'node:path'
 
 export const ORGANIZE_REPOSITORY = 'https://github.com/anywhere-labs/dsh-organize.git'
 export const ORGANIZE_PACKAGE = '@agents-anywhere/dsh-organize'
-export const ORGANIZE_WORKSPACES = ['dsh-plugin-desktop-beta', 'dsh-desktop-next']
+export const ORGANIZE_WORKSPACES = ['dsh-plugin-desktop', 'dsh-desktop-next']
 export const ORGANIZE_PEERS = ['@deepseek-ai/dsh-client-ui-primitives']
 
 export function organizeArtifactResolution(artifact) {

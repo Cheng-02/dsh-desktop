@@ -52,7 +52,7 @@ export function apply(ctx: Context): void {
     zh: { settings: '桌面设置', serviceSettings: '服务设置', language: 'zh', safeMode: '安全模式', safeModeDetail: '当前使用临时环境。退出安全模式并重启后返回原 Profile，临时数据不会保留。', dismiss: '关闭提示', recovery: '打开恢复助手' },
     en: { settings: 'Desktop settings', serviceSettings: 'Service settings', language: 'en', safeMode: 'Safe mode', safeModeDetail: 'You are using a temporary environment. Exiting Safe Mode and restarting returns to the original Profile and removes the temporary data.', dismiss: 'Dismiss notice', recovery: 'Open recovery assistant' },
   }), 'Next settings and recovery labels')
-  ctx.effect(() => installDesktopSettingsStyles('dsh-plugin-desktop-beta'), 'Shared Desktop settings styles')
+  ctx.effect(() => installDesktopSettingsStyles('dsh-plugin-desktop'), 'Shared Desktop settings styles')
   ctx.effect(installPluginControlsStyles, 'Plugin controls and permission dialog styles')
   if (installOfficialComputerUseStyles) ctx.effect(installOfficialComputerUseStyles, 'Official Computer Use row styles')
   registerPluginControls(ctx)

@@ -145,7 +145,7 @@ try {
     assert.equal(row?.fiberPhase, 'active', JSON.stringify(row))
   }
   // The row the shell asks while a profile starts (#1617); a ready Host waits on nothing.
-  const startupRow = officialRows.find(row => row.moduleName === 'dsh-plugin-desktop-beta/startup-entries')
+  const startupRow = officialRows.find(row => row.moduleName === 'dsh-plugin-desktop/startup-entries')
   assert.equal(startupRow?.fiberPhase, 'active', `Startup entries row unavailable: ${JSON.stringify(startupRow)}`)
   assert.deepEqual(await host.startupEntries(), [])
   assert.equal(officialRows.some(row => row.moduleName === '@agents-anywhere/dsh-tokens-anywhere'), false)
@@ -256,7 +256,7 @@ try {
     }
     if (name === '@deepseek-ai/dsh-deepseek-chat-import') assert.ok((await rpc('limits', {}, 'deepseekChatImport')).maxUploadBytes > 0)
     if (name === '@deepseek-ai/dsh-im-bundle') {
-      const telegramRow = plugins.find(plugin => plugin.moduleName === 'dsh-plugin-desktop-beta/im-telegram')
+      const telegramRow = plugins.find(plugin => plugin.moduleName === 'dsh-plugin-desktop/im-telegram')
       assert.equal(telegramRow?.fiberPhase, 'active', `desktop-im-telegram row: ${JSON.stringify(telegramRow)}`)
       const tryCreateTelegram = async () => {
         const rpcId = crypto.randomUUID()
@@ -453,7 +453,7 @@ try {
   assert.equal(page.status, 200)
   const html = await page.text()
   assert.ok(html.includes('dsh-community-market'), 'Market client must appear in the boot manifest')
-  assert.ok(html.includes('"id":"dsh-plugin-desktop-beta"'), 'Next window controls must be a client boot entry')
+  assert.ok(html.includes('"id":"dsh-plugin-desktop"'), 'Next window controls must be a client boot entry')
   assert.ok(html.includes('@agents-anywhere/dsh-bridge-next'), 'AA client must appear in the boot manifest')
   assert.ok(html.includes('"id":"@deepseek-ai/dsh-client-ui-account-notifications"'), 'Account notification cards must be a client boot entry')
   assert.ok(html.includes(ACCOUNT_NOTIFICATIONS_INTERVAL_MARKER), 'Account notifications must receive their polling interval')
@@ -514,7 +514,7 @@ try {
   assert.equal(recoveredHtml.includes('dsh-community-market'), false)
   assert.equal(recoveredHtml.includes('@agents-anywhere/dsh-bridge-next'), false)
   assert.equal(recoveredHtml.includes('@agents-anywhere/dsh-tokens-anywhere'), false)
-  assert.ok(recoveredHtml.includes('"id":"dsh-plugin-desktop-beta"'), 'Recovery must retain basic window controls')
+  assert.ok(recoveredHtml.includes('"id":"dsh-plugin-desktop"'), 'Recovery must retain basic window controls')
   await stop()
   manager.create('work')
   assert.deepEqual(manager.features('work'), { remoteControl: false, market: false }, 'New Profiles must leave markets off')

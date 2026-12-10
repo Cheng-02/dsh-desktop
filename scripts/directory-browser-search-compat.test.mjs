@@ -14,7 +14,7 @@ const REPO = resolve(import.meta.dirname, '..')
 
 function loadTypeScript() {
   try {
-    return createRequire(resolve(REPO, 'dsh-plugin-desktop-beta/package.json'))('typescript')
+    return createRequire(resolve(REPO, 'dsh-plugin-desktop/package.json'))('typescript')
   } catch (error) {
     if (error?.code === 'MODULE_NOT_FOUND' && String(error.message).includes("'typescript'")) return undefined
     throw error
@@ -41,7 +41,7 @@ function functionDeclaration(file, name) {
 
 const plain = value => JSON.parse(JSON.stringify(value))
 
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   test(`${workspace}: remote environment initial browse falls back to remote cwd on missing local startDirectory`, { skip }, async () => {
     const req = createRequire(resolve(REPO, workspace, 'package.json'))
     const manifestPath = req.resolve('@deepseek-ai/dsh-client-ui-environment/package.json')

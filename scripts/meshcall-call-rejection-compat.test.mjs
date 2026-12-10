@@ -77,7 +77,7 @@ async function failureOf(call, events) {
 }
 
 // Stable is frozen and ships no more releases, although the root resolution patches its copy too.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const directory = meshcallDirectory(workspace)
   test(`${workspace}: a call that fails while its call.open is still being written leaves no unhandled rejection (#1574)`, {
     skip: directory === undefined && 'runtime dependencies are not installed; run corepack yarn install',

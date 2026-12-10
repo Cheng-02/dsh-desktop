@@ -47,8 +47,8 @@ const SYSTEM_KEYCHAIN = '/Library/Keychains/System.keychain'
 const BEGIN = '# BEGIN DSH LOCAL UPDATE DRILL'
 const END = '# END DSH LOCAL UPDATE DRILL'
 const CHANNELS = { next: /^\d+\.\d+\.\d+-next(?:\.\d+)?$/u, beta: /^\d+\.\d+\.\d+-beta\.\d+$/u }
-const PACKAGES = { next: 'dsh-desktop-next', beta: 'dsh-plugin-desktop-beta' }
-const APPLICATIONS = { next: '/Applications/DSH NEXT.app', beta: '/Applications/DSH Desktop Beta.app' }
+const PACKAGES = { next: 'dsh-desktop-next', beta: 'dsh-plugin-desktop' }
+const APPLICATIONS = { next: '/Applications/DSH NEXT.app', beta: '/Applications/DSH Desktop.app' }
 const ARCHS = ['arm64', 'x64', 'universal']
 
 /**

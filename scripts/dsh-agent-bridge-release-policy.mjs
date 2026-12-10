@@ -5,7 +5,7 @@ import { basename, join } from 'node:path'
 
 export const AGENT_BRIDGE_REPOSITORY = 'https://github.com/anywhere-labs/dsh-agent-bridge.git'
 export const AGENT_BRIDGE_PACKAGE = '@agents-anywhere/dsh-agent-bridge'
-export const AGENT_BRIDGE_WORKSPACES = ['dsh-plugin-desktop-beta', 'dsh-desktop-next']
+export const AGENT_BRIDGE_WORKSPACES = ['dsh-plugin-desktop', 'dsh-desktop-next']
 export const AGENT_BRIDGE_PEERS = [
   '@deepseek-ai/dsh-client-connection',
   '@deepseek-ai/dsh-home-paths',

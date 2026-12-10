@@ -4,7 +4,7 @@ import { expect, it } from 'vitest'
 import { formatFatalDiagnostic, MAX_FATAL_DIAGNOSTIC_CHARS } from '../src/host/fatal-diagnostic.ts'
 import { startupCompositionDiagnostic } from '../src/upstream-family.ts'
 
-function startupError(message = 'dsh-plugin-desktop-beta: startup failed: 1 required plugin did not activate'): StartupError {
+function startupError(message = 'dsh-plugin-desktop: startup failed: 1 required plugin did not activate'): StartupError {
   const error = new StartupError(message, [
     { id: 'agent', module: '@deepseek-ai/dsh-agent', required: true, fiberState: undefined, outcome: { kind: 'pending', missing: ['llm'] } },
   ])

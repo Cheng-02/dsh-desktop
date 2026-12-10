@@ -88,13 +88,13 @@ test('rejects a Next install left on an old artifact', t => {
 
 test('rejects stale installed code despite updated manifests and provenance', t => {
   const { root, patch } = fixture(t)
-  patch(`dsh-plugin-desktop-beta/node_modules/${ORGANIZE_PACKAGE}/package.json`, data => { data.version = '0.1.0-old' })
+  patch(`dsh-plugin-desktop/node_modules/${ORGANIZE_PACKAGE}/package.json`, data => { data.version = '0.1.0-old' })
   assert.throws(() => assertPreparedOrganizeRelease(root, commit), /outdated installed dsh-organize package/)
 })
 
 test('requires rebuilding the peer stamp after a Desktop runtime update', t => {
   const { root, patch } = fixture(t)
-  patch('dsh-plugin-desktop-beta/package.json', data => { data.dependencies[ORGANIZE_PEERS[0]] = '0.2.3-alpha.5' })
+  patch('dsh-plugin-desktop/package.json', data => { data.dependencies[ORGANIZE_PEERS[0]] = '0.2.3-alpha.5' })
   assert.throws(() => assertPreparedOrganizeRelease(root, commit), /runtime peers have changed/)
 })
 

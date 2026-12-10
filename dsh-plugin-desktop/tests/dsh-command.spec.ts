@@ -9,7 +9,7 @@ it('reads `<app> dsh …` on Linux, including behind the --no-sandbox an AppImag
   expect(dshCommandArguments([executable, '--no-sandbox', 'dsh', '--version'], 'linux', false)).toEqual(['--version'])
   expect(dshCommandArguments([executable, 'dsh'], 'linux', false)).toEqual([])
   // A development run passes the application directory first.
-  expect(dshCommandArguments(['/repo/node_modules/electron/dist/electron', '/repo/dsh-plugin-desktop-beta', 'dsh', 'web'], 'linux', true)).toEqual(['web'])
+  expect(dshCommandArguments(['/repo/node_modules/electron/dist/electron', '/repo/dsh-plugin-desktop', 'dsh', 'web'], 'linux', true)).toEqual(['web'])
 })
 
 it('leaves every other launch to the desktop', () => {
@@ -17,7 +17,7 @@ it('leaves every other launch to the desktop', () => {
   expect(dshCommandArguments([executable, '--no-sandbox'], 'linux', false)).toBeUndefined()
   expect(dshCommandArguments([executable, '--next-safe-mode', 'dsh'], 'linux', false)).toBeUndefined()
   expect(dshCommandArguments([executable, 'dsh-app://app/'], 'linux', false)).toBeUndefined()
-  expect(dshCommandArguments(['/repo/node_modules/electron/dist/electron', '/repo/dsh-plugin-desktop-beta'], 'linux', true)).toBeUndefined()
+  expect(dshCommandArguments(['/repo/node_modules/electron/dist/electron', '/repo/dsh-plugin-desktop'], 'linux', true)).toBeUndefined()
   expect(dshCommandArguments(['/Applications/DSH Desktop.app/Contents/MacOS/DSH Desktop', 'dsh'], 'darwin', false)).toBeUndefined()
   expect(dshCommandArguments(['C:\\Program Files\\DSH Desktop\\DSH Desktop.exe', 'dsh'], 'win32', false)).toBeUndefined()
 })

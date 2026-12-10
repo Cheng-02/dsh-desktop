@@ -87,7 +87,7 @@ button.dshNextMarketRemoveBtn:hover:not(:disabled) { background: color-mix(in sr
 
 export function installPluginControlsStyles(): () => void {
   const style = document.createElement('style')
-  style.dataset.plugin = 'dsh-plugin-desktop-beta/plugin-controls'
+  style.dataset.plugin = 'dsh-plugin-desktop/plugin-controls'
   style.textContent = STYLES
   document.head.append(style)
   return () => style.remove()

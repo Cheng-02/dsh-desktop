@@ -12,7 +12,7 @@ import { join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { vitestEntry } from './vitest-entry.mjs'
 
-export const betaRoot = resolve(import.meta.dirname, '..', 'dsh-plugin-desktop-beta')
+export const betaRoot = resolve(import.meta.dirname, '..', 'dsh-plugin-desktop')
 
 /** Beta specs, relative to the package, that the Windows and macOS packaging jobs run. */
 export const PLATFORM_SPECS = {

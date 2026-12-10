@@ -126,13 +126,13 @@ export class NextProfiles {
     if (existing) {
       removePrivateFileBom(join(dir, 'package.json'))
       const manifest = this.manifest(name)
-      if (manifest.dsh.profile.bundles.includes('dsh-plugin-desktop-beta')) {
+      if (manifest.dsh.profile.bundles.includes('dsh-plugin-desktop')) {
         // Retire the former Next-specific selection from the shared manifest.
         // Other launchers must not inherit this application's capability.
         new NextRecovery(this).backup(name, 'before-next-bundle-removal')
         this.migrateFeatures(name)
         const migrated = this.manifest(name)
-        migrated.dsh.profile.bundles = migrated.dsh.profile.bundles.filter(bundle => bundle !== 'dsh-plugin-desktop-beta')
+        migrated.dsh.profile.bundles = migrated.dsh.profile.bundles.filter(bundle => bundle !== 'dsh-plugin-desktop')
         atomicJson(join(dir, 'package.json'), migrated)
       }
     } else this.setFeatures(name, DEFAULT_FEATURES)
@@ -176,7 +176,7 @@ export class NextProfiles {
   }
   features(name: string): Features {
     const manifest = this.manifest(name)
-    if (manifest.dsh.desktopNextPlugins === 1 || !manifest.dsh.profile.bundles.includes('dsh-plugin-desktop-beta')) {
+    if (manifest.dsh.desktopNextPlugins === 1 || !manifest.dsh.profile.bundles.includes('dsh-plugin-desktop')) {
       const bundles = manifest.dsh.profile.bundles
       return { remoteControl: bundles.includes(AA_PACKAGE), market: bundles.includes(COMMUNITY_MARKET_PACKAGE),
         ...(bundles.includes(DSH_MARKET_PACKAGE) ? { dshMarket: true } : {}),
@@ -344,7 +344,7 @@ export class NextProfiles {
       // Upstream repairs only a manifest it can update; the original bytes of a replaced one are in the backup.
       const replacement = manifestForRepair(name, readPrivateFile(join(dir, 'package.json')))
       if (replacement !== undefined) atomicJson(join(dir, 'package.json'), replacement)
-      sanitizeProfile('dsh-plugin-desktop-beta', dir, WEB_BUNDLES)
+      sanitizeProfile('dsh-plugin-desktop', dir, WEB_BUNDLES)
       const repaired = this.manifest(name)
       delete repaired.dsh.desktopNextOnboarding
       atomicJson(join(dir, 'package.json'), repaired)
@@ -401,7 +401,7 @@ function retireLinkProjections(projectDir: string): void {
   try {
     removeLinkProjectionsSafely(projectDir)
   } catch (cause) {
-    process.stderr.write(`dsh-plugin-desktop-beta: could not remove dsh 0.1.5 link projections from ${projectDir}: ${String(cause)}\n`)
+    process.stderr.write(`dsh-plugin-desktop: could not remove dsh 0.1.5 link projections from ${projectDir}: ${String(cause)}\n`)
   }
 }
 
@@ -414,10 +414,10 @@ function retireStaleOnDemandBundles(manager: NextProfiles, name: string, pnpm: P
   try {
     const removed = manager.removeStaleOnDemandBundles(name, pnpm, undefined, installAnchor)
     if (removed.length > 0) {
-      process.stderr.write(`dsh-plugin-desktop-beta: removed ${removed.join(', ')} from Profile ${name}: installed for another DSH release than ${getDshRuntimeVersion()}; reinstall from its plugin page for this release\n`)
+      process.stderr.write(`dsh-plugin-desktop: removed ${removed.join(', ')} from Profile ${name}: installed for another DSH release than ${getDshRuntimeVersion()}; reinstall from its plugin page for this release\n`)
     }
   } catch (cause) {
-    process.stderr.write(`dsh-plugin-desktop-beta: could not remove on-demand bundles of another DSH release from Profile ${name}: ${String(cause)}\n`)
+    process.stderr.write(`dsh-plugin-desktop: could not remove on-demand bundles of another DSH release from Profile ${name}: ${String(cause)}\n`)
   }
 }
 
@@ -440,16 +440,16 @@ export function loadNextProfile(projectDir: string, home: string, installAnchor 
   const existingModules = lstatSync(modules, { throwIfNoEntry: false })
   if (existingModules && !existingModules.isDirectory()) throw new Error('Next bundle fallback must be a real directory')
   mkdirSync(modules, { recursive: true, mode: 0o700 })
-  const link = join(modules, 'dsh-plugin-desktop-beta')
+  const link = join(modules, 'dsh-plugin-desktop')
   const target = realpathSync(dirname(installAnchor))
   const linkTarget = insideArchive(installAnchor) ? undefined : target
   const existingLink = lstatSync(link, { throwIfNoEntry: false })
   if (existingLink && !existingLink.isSymbolicLink()) throw new Error('Next bundle fallback is occupied by an unmanaged package')
   if (existingLink && (linkTarget === undefined || resolve(modules, readlinkSync(link)) !== linkTarget)) unlinkSync(link)
   if (linkTarget !== undefined && !lstatSync(link, { throwIfNoEntry: false })) symlinkSync(linkTarget, link, 'junction')
-  const profile = loadProfileDirectory('dsh-plugin-desktop-beta', projectDir, installAnchor)
-  profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: target,
-    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+  const profile = loadProfileDirectory('dsh-plugin-desktop', projectDir, installAnchor)
+  profile.layers.push({ packageName: 'dsh-plugin-desktop', packageDir: target,
+    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop', NEXT_BUNDLE_PATCH) })
   syncAgentsAnywhereOverlay(profile, home, installAnchor)
   return profile
 }
@@ -490,16 +490,16 @@ function archivedAgentsAnywhereConfig(installAnchor: string): { connectorSourceD
 
 /** Recompose Next's own layer before user/global patches on every manager or HMR read. */
 export function readNextProfilePatches(projectDir: string, home: string, overlays: readonly string[], profilePatches?: readonly Profile['patches'][number][]) {
-  const profile = loadProfileDirectory('dsh-plugin-desktop-beta', projectDir, NEXT_PACKAGE, { userLayer: false })
-  profile.layers.push({ packageName: 'dsh-plugin-desktop-beta', packageDir: dirname(NEXT_PACKAGE),
-    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop-beta', NEXT_BUNDLE_PATCH) })
+  const profile = loadProfileDirectory('dsh-plugin-desktop', projectDir, NEXT_PACKAGE, { userLayer: false })
+  profile.layers.push({ packageName: 'dsh-plugin-desktop', packageDir: dirname(NEXT_PACKAGE),
+    patchPaths: [NEXT_BUNDLE_PATCH], patches: loadOverlayPatches('dsh-plugin-desktop', NEXT_BUNDLE_PATCH) })
   profile.patches = profilePatches === undefined
-    ? existsSync(profile.patchPath) ? loadOverlayPatches('dsh-plugin-desktop-beta', profile.patchPath) : []
+    ? existsSync(profile.patchPath) ? loadOverlayPatches('dsh-plugin-desktop', profile.patchPath) : []
     : [...profilePatches]
   syncAgentsAnywhereOverlay(profile, home, NEXT_PACKAGE)
   const context: ProfileContext = { name: basename(projectDir), dir: projectDir, patchPath: profile.patchPath,
     installAnchor: NEXT_PACKAGE, cwd: process.cwd(), home, startedBundles: profile.layers.map(layer => layer.packageName),
-    ...profileOverlays('dsh-plugin-desktop-beta', overlays),
+    ...profileOverlays('dsh-plugin-desktop', overlays),
     telemetryDisabledEnv: process.env.DSH_TELEMETRY_DISABLED }
-  return readProfilePatches('dsh-plugin-desktop-beta', context, profile)
+  return readProfilePatches('dsh-plugin-desktop', context, profile)
 }

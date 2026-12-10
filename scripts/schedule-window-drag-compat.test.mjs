@@ -17,7 +17,7 @@ function clientPath(workspace) {
   }
 }
 
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const entry = clientPath(workspace)
   test(`${workspace}: the automation page heading row drags the window`, {
     skip: entry === undefined && 'runtime dependencies are not installed; run corepack yarn install',

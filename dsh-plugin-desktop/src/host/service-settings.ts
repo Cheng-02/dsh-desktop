@@ -152,7 +152,7 @@ export function installServiceSettings(ctx: Context, connection: HostIpcConnecti
           const exported = await bridge.request<ServiceSettingsCaExport>({ action: 'ca' }, STATE_TIMEOUT_MS)
           if (!exported?.certificate) return jsonReply({ error: 'LAN CA certificate is unavailable' }, 404)
           const filename = typeof exported.filename === 'string' && SAFE_FILENAME.test(exported.filename)
-            ? exported.filename : 'dsh-plugin-desktop-beta-ca.crt'
+            ? exported.filename : 'dsh-plugin-desktop-ca.crt'
           return new Response(exported.certificate, {
             status: 200,
             headers: {

@@ -9,7 +9,7 @@ const COMMIT_PATTERN = /^[0-9a-f]{40}$/u
 const MAX_MANIFEST_BYTES = 1024 * 1024
 const BLOCKED_PACKAGES = new Set([
   'dsh-plugin-desktop',
-  'dsh-plugin-desktop-beta',
+  'dsh-plugin-desktop',
   'dsh-desktop-next',
   'dsh-community-market',
 ])

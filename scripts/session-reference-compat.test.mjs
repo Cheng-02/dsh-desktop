@@ -18,7 +18,7 @@ function runtimePath(workspace) {
 }
 
 // Stable is frozen on the unpatched upstream parser.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   const entry = runtimePath(workspace)
   test(`${workspace}: bare session-reference text compatibility`, {
     skip: entry === undefined && 'runtime dependencies are not installed; run corepack yarn install',

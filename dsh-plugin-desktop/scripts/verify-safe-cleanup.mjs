@@ -45,7 +45,7 @@ if (!process.versions.electron) {
         // Match the physical bundle fallback installed by loadNextProfile.
         const modules = join(safeHome, 'profiles', 'node_modules')
         mkdirSync(modules, { recursive: true })
-        symlinkSync(target, join(modules, 'dsh-plugin-desktop-beta'), 'junction')
+        symlinkSync(target, join(modules, 'dsh-plugin-desktop'), 'junction')
       }
       if (action === 'close') await runtime.close()
       else await runtime.restart(() => { runtime.safeMode = false })

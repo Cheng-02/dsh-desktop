@@ -19,7 +19,7 @@ test('lists Beta files that differ from Next or exist only in Beta', () => {
     write('next', 'src/channel.ts', "export const channel = 'next'\n")
     write('beta', 'src/channel.ts', "export const channel = 'beta'\n")
     write('next', 'package.json', '{"name":"dsh-desktop-next"}\n')
-    write('beta', 'package.json', '{"name":"dsh-plugin-desktop-beta"}\n')
+    write('beta', 'package.json', '{"name":"dsh-plugin-desktop"}\n')
     write('beta', 'tests/beta-only.spec.ts', 'export {}\n')
     write('next', 'tests/next-only.spec.ts', 'export {}\n')
     assert.deepEqual(

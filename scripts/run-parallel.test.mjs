@@ -10,7 +10,7 @@ const rootDir = resolve(fileURLToPath(new URL('..', import.meta.url)))
 
 test('resolveWorkspaceDir resolves workspace package names', () => {
   assert.equal(resolveWorkspaceDir('dsh-community-market'), resolve(rootDir, 'dsh-community-market'))
-  assert.equal(resolveWorkspaceDir('dsh-plugin-desktop-beta'), resolve(rootDir, 'dsh-plugin-desktop-beta'))
+  assert.equal(resolveWorkspaceDir('dsh-plugin-desktop'), resolve(rootDir, 'dsh-plugin-desktop'))
   assert.equal(resolveWorkspaceDir('dsh-desktop-next'), resolve(rootDir, 'dsh-desktop-next'))
 })
 

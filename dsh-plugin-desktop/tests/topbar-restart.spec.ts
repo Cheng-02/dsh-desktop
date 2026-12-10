@@ -187,7 +187,7 @@ describe('Desktop topbar restart action', () => {
       head: { appendChild: (node: { textContent: string }) => { css = node.textContent } },
     })
 
-    installDesktopSettingsStyles('dsh-plugin-desktop-beta')()
+    installDesktopSettingsStyles('dsh-plugin-desktop')()
 
     expect(css).toContain('.dshDesktopTopbarRestart')
     expect(css).toContain("html[data-platform='darwin'] .dshDesktopTopbarRestart[data-placement='sidebar']")

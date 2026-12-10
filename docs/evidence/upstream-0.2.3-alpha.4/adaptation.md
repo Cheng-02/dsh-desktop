@@ -46,7 +46,7 @@ Beta 2.0.24-beta.4 和 Next 2.0.25-next 使用上游提交 `da0d9842537f4ce47269
 | 10 | 恢复/派生会话或持久 PTC 环境失效时先重建变量与句柄 | 直接采用官方 PTC 状态恢复机制。 |
 | 11 | 修复导入对话续聊后轨迹页与时间条排序错乱 | 直接采用官方轨迹与时间条排序修复。 |
 | 12 | 修复 Web 提问卡片提交带「推荐」后缀选项时写入后缀 | 直接采用官方提问卡片提交修复。 |
-| 13 | 修复 macOS 桌面版非激活窗口首次点击只激活不执行操作 | **同步上游桌面主进程配置**。在 `dsh-plugin-desktop-beta/src/main.ts` 和 `dsh-desktop-next/src/main.ts` 的 macOS `BrowserWindow` 选项中新增 `acceptFirstMouse: true`。 |
+| 13 | 修复 macOS 桌面版非激活窗口首次点击只激活不执行操作 | **同步上游桌面主进程配置**。在 `dsh-plugin-desktop/src/main.ts` 和 `dsh-desktop-next/src/main.ts` 的 macOS `BrowserWindow` 选项中新增 `acceptFirstMouse: true`。 |
 | 14 | 修复无消息文本的工具取消原因显示 `[object Object]` | 直接采用官方错误消息修复（报告 `tool call aborted`）。 |
 | 15 | 改进 Forge 窄侧栏与桌面端布局、PR 状态/创建确认与过期讨论 | 直接采用官方 Forge 客户端实现。 |
 | 16 | 修复 pi-ai 路由将网关转发的上游错误误判为不可重试 | 直接采用官方 `dsh-llm-pi-ai` 修复。 |
@@ -119,11 +119,11 @@ Beta 2.0.24-beta.4 和 Next 2.0.25-next 使用上游提交 `da0d9842537f4ce47269
   - `dsh-community-market`（13 个测试文件通过）
   - `@agents-anywhere/dsh-tokens-anywhere`（2 个测试文件通过）
   - `dsh-desktop-next`（构建、macOS arm64 共享纹理原生模块编译、typecheck、frontend 校验、168 个测试文件全通 + 1 个 Windows 专属跳过、真实 Host 冒烟通过，含启用 `@deepseek-ai/dsh-im-bundle` 全部 9 条插件行与 `desktop-im-telegram` `create`/`update`/`setSecret`/`remove` 实测）
-  - `dsh-plugin-desktop-beta`（构建、frontend 校验、88 个变体测试文件全通）
+  - `dsh-plugin-desktop`（构建、frontend 校验、88 个变体测试文件全通）
   - `test:stable-shared`（36 个测试文件）、`dsh-community-fabric check`
   - `check:layout`（197 项根兼容性与契约测试含 `scripts/im-connector-telegram-ui-compat.test.mjs`、57 组 114 份双语文档校验、466 文件 Beta/Next 变体一致性校验、图标校验、布局校验全部通过）
   - `@agents-anywhere/dsh-agent-bridge`（构建、typecheck、154 项单元与真实 0.2.3-alpha.4 Host 集成测试通过，1 项 Windows 专属用例按平台跳过）
-- 另行通过 `dsh-plugin-desktop-beta` `typecheck` 与真实 Host 冒烟（`verify-host.mjs`，236 条 Loader 记录中 204 条活跃、0 失败、0 pending；实测启用 `@deepseek-ai/dsh-im-bundle` 全部 9 条插件行与 Telegram 平台 CRUD、以及 `@deepseek-ai/dsh-client-ui-environment` 全部 4 条插件行正常活跃并顺利停用）。
+- 另行通过 `dsh-plugin-desktop` `typecheck` 与真实 Host 冒烟（`verify-host.mjs`，236 条 Loader 记录中 204 条活跃、0 失败、0 pending；实测启用 `@deepseek-ai/dsh-im-bundle` 全部 9 条插件行与 Telegram 平台 CRUD、以及 `@deepseek-ai/dsh-client-ui-environment` 全部 4 条插件行正常活跃并顺利停用）。
 - 另行通过 `dsh-desktop-next` 无头 Chromium 窗口控制与官方启动分支回归（`verify:window-controls`，含目录选择器新 Factory / `__DSH_DIRECTORY_PICKER_BACKEND__` 校验）。
 - 另行通过 `corepack yarn aa:check`（三通道均为 `9f0d47637583`）与 `corepack yarn market:check`（三通道均为 `dshmarket 1.86.1`）。
 

@@ -41,9 +41,9 @@ function mockSpawnSuccess() {
 }
 
 it('rejects Stable installers and an unexpected release even when the archive is valid', () => {
-  expect(() => assertNextMacBundle('ai.deepseek.dsh.desktop.beta', { name: 'dsh-plugin-desktop-beta', version: '2.0.14-beta.1' }, '2.0.14-beta.1')).not.toThrow()
-  expect(() => assertNextMacBundle('ai.deepseek.dsh.desktop', { name: 'dsh-plugin-desktop-beta', version: '2.0.14-beta.1' }, '2.0.14-beta.1')).toThrow()
-  expect(() => assertNextMacBundle('ai.deepseek.dsh.desktop.beta', { name: 'dsh-plugin-desktop-beta', version: '2.0.13-beta.1' }, '2.0.14-beta.1')).toThrow()
+  expect(() => assertNextMacBundle('ai.deepseek.dsh.desktop.beta', { name: 'dsh-plugin-desktop', version: '2.0.14-beta.1' }, '2.0.14-beta.1')).not.toThrow()
+  expect(() => assertNextMacBundle('ai.deepseek.dsh.desktop', { name: 'dsh-plugin-desktop', version: '2.0.14-beta.1' }, '2.0.14-beta.1')).toThrow()
+  expect(() => assertNextMacBundle('ai.deepseek.dsh.desktop.beta', { name: 'dsh-plugin-desktop', version: '2.0.13-beta.1' }, '2.0.14-beta.1')).toThrow()
   expect(() => assertNextWindowsInstaller({ ProductName: 'DSH Desktop', ProductVersion: '2.0.14-beta.1' }, '2.0.14-beta.1')).not.toThrow()
   expect(() => assertNextWindowsInstaller({ ProductName: 'DSH Desktop', ProductVersion: '2.0.14-beta.1' }, '2.0.14-beta.1')).toThrow()
 })
@@ -112,7 +112,7 @@ it('stages the verified macOS app bundle and launches the detached progress upda
       const mountedBundle = join(mountPoint, 'DSH Desktop.app')
       mkdir(join(mountedBundle, 'Contents', 'Resources', 'app'), { recursive: true })
         .then(() => writeFile(join(mountedBundle, 'Contents', 'Resources', 'app', 'package.json'), JSON.stringify({
-          name: 'dsh-plugin-desktop-beta',
+          name: 'dsh-plugin-desktop',
           version: '2.0.18-beta.2',
         })))
         .then(() => callback(null, '', ''), err => callback(err as Error, '', ''))

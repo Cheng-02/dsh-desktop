@@ -500,7 +500,7 @@
       "category": "Development",
       "synopsis": "Agentic coding desktop for the DeepSeek Harness (Beta)",
       "maintainer": "DeepSeek <dsh-desktop@deepseek.com>",
-      "executableName": "dsh-desktop-beta",
+      "executableName": "dsh-desktop",
       "syncDesktopName": true,
       "extraResources": [
         {
@@ -510,7 +510,7 @@
       ]
     },
     "deb": {
-      "packageName": "dsh-desktop-beta",
+      "packageName": "dsh-desktop",
       "packageCategory": "devel",
       "priority": "optional",
       "depends": [

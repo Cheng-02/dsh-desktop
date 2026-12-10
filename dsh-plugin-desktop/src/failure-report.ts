@@ -22,7 +22,7 @@ const STDERR_TAIL_CHARS = 64 * 1024
 /** Upper bound of the inspected error section. */
 const ERROR_DETAIL_CHARS = 64 * 1024
 /** The exact generated name syntax; pruning touches only files that match it. */
-const REPORT_NAME = /^dsh-plugin-desktop-beta-failure-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-z]+(?:-[a-z]+)*\.log$/u
+const REPORT_NAME = /^dsh-plugin-desktop-failure-\d{4}-\d{2}-\d{2}T\d{2}-\d{2}-\d{2}-\d{3}Z-[a-z]+(?:-[a-z]+)*\.log$/u
 
 /** What one report records. */
 export interface FailureReportInput {
@@ -51,10 +51,10 @@ export interface FailureReportInput {
 /**
  * @param time - When the failure was reported.
  * @param stage - Where it stopped the Desktop.
- * @returns `dsh-plugin-desktop-beta-failure-<ISO time with ':' and '.' as '-'>-<stage>.log`, which sorts by time.
+ * @returns `dsh-plugin-desktop-failure-<ISO time with ':' and '.' as '-'>-<stage>.log`, which sorts by time.
  */
 export function failureReportFileName(time: Date, stage: DesktopFailureStage): string {
-  return `dsh-plugin-desktop-beta-failure-${time.toISOString().replaceAll(/[:.]/gu, '-')}-${stage}.log`
+  return `dsh-plugin-desktop-failure-${time.toISOString().replaceAll(/[:.]/gu, '-')}-${stage}.log`
 }
 
 function bounded(text: string, limit: number, label: string): string {

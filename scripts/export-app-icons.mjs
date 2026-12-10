@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url'
 const root = resolve(import.meta.dirname, '..')
 export const ICON_PACKAGES = Object.freeze({
   stable: 'dsh-plugin-desktop',
-  beta: 'dsh-plugin-desktop-beta',
+  beta: 'dsh-plugin-desktop',
   next: 'dsh-desktop-next',
 })
 /** hicolor theme sizes up to the theme's 512px maximum; Linux packages install each PNG under hicolor/<size>x<size>/apps. */

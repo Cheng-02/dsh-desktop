@@ -88,13 +88,13 @@ test('rejects a Next install left on an old artifact', t => {
 
 test('rejects stale installed code despite updated manifests and provenance', t => {
   const { root, patch } = fixture(t)
-  patch(`dsh-plugin-desktop-beta/node_modules/${AGENT_BRIDGE_PACKAGE}/package.json`, data => { data.version = '1.0.0-old' })
+  patch(`dsh-plugin-desktop/node_modules/${AGENT_BRIDGE_PACKAGE}/package.json`, data => { data.version = '1.0.0-old' })
   assert.throws(() => assertPreparedAgentBridgeRelease(root, commit), /outdated installed dsh-agent-bridge package/)
 })
 
 test('requires rebuilding the peer stamp after a Desktop runtime update', t => {
   const { root, patch } = fixture(t)
-  patch('dsh-plugin-desktop-beta/package.json', data => { data.dependencies[AGENT_BRIDGE_PEERS[0]] = '0.2.3-alpha.5' })
+  patch('dsh-plugin-desktop/package.json', data => { data.dependencies[AGENT_BRIDGE_PEERS[0]] = '0.2.3-alpha.5' })
   assert.throws(() => assertPreparedAgentBridgeRelease(root, commit), /runtime peers have changed/)
 })
 

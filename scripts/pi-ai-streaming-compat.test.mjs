@@ -67,7 +67,7 @@ function hunks(patch) {
 }
 
 // Stable is frozen and keeps its own pi-ai 1.1.0 patch.
-for (const workspace of ['dsh-plugin-desktop-beta', 'dsh-desktop-next']) {
+for (const workspace of ['dsh-plugin-desktop', 'dsh-desktop-next']) {
   // check:layout also runs in CI jobs that do not install runtime dependencies.
   const installed = packageDirectory(resolve(root, workspace, 'package.json'), CONSUMERS[0][0]) !== undefined
   for (const chain of CONSUMERS) {
