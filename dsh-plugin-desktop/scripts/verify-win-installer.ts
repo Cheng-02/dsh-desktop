@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { unzipSync } from 'fflate'
 import { assertWindowsArchitecture, assertWindowsArchitectureBuffer, windowsArchitecture, windowsUnpackedDirectory } from '../../dsh-plugin-desktop/scripts/windows-architecture.ts'
 import { assertAppImage, assertDebArchive, assertElfExecutable } from '../../dsh-plugin-desktop/scripts/verify-linux-artifacts.ts'
-import { assertPortableExecutable } from '../../dsh-plugin-desktop/scripts/verify-win-installer.ts'
+import { assertPortableExecutable } from './verify-win-installer-stable.ts'
 import { linuxPackageTargets } from './package-targets.ts'
 const root = fileURLToPath(new URL('..', import.meta.url))
 const { version: sourceVersion } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
