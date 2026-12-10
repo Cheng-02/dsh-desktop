@@ -1,80 +1,43 @@
-<p align="center">
-  <a href="https://dshdesktop.cn"><img src="assets/desktop-hero-zh.png" alt="DSH Desktop：基于 DeepSeek Harness 构建的开源桌面客户端" width="100%"></a>
-</p>
-
 <h1 align="center">DSH Desktop</h1>
 
-<p align="center">
-  <strong>基于 DeepSeek Harness 构建的 Windows、macOS 和 Linux 开源桌面客户端。</strong>
-</p>
+<p align="center"><sub>个人构建版 · 基于 <a href="https://github.com/anywhere-labs/dsh-desktop">anywhere-labs/dsh-desktop</a> · 与深度求索及其上游团队无隶属、合作或背书关系</sub></p>
 
-<h3 align="center"><a href="https://dshdesktop.cn">一键下载，开箱即用。</a></h3>
+## 这是什么
 
-<p align="center">
-  万物皆「插件」，桌面本身也是「插件」。
-</p>
+一个自用的 DSH Desktop 构建：把社区版的 beta 通道**转正**为正式版身份，内核固定到 DeepSeek Harness 的**预发布版**。官方一发 pre 就自己重新打包，不等社区作者发布。
 
-<p align="center"><sub>独立的社区开源项目，与深度求索不存在隶属、合作、授权或背书关系。<br>本仓库目前无深度求索员工或 DeepSeek Harness 上游官方团队成员参与；GitHub Contributors 中显示的上游贡献者来自 fork 继承和同步的提交历史。<br>中文 · <a href="README.en.md">English</a></sub></p>
-
-<p align="center">
-  <img src="assets/desktop-chat-zh.png" alt="DSH Desktop 中文对话界面" width="100%">
-</p>
-
-<p align="center">
-  <a href="https://github.com/anywhere-labs/deepseek-harness-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/anywhere-labs/deepseek-harness-desktop?style=flat&amp;label=release&amp;color=4D6BFE" alt="Latest release"></a>
-  <a href="https://github.com/anywhere-labs/deepseek-harness-desktop/releases"><img src="https://img.shields.io/github/downloads/anywhere-labs/deepseek-harness-desktop/total?style=flat&amp;label=downloads&amp;color=4D6BFE" alt="Total downloads"></a>
-  <a href="https://github.com/anywhere-labs/deepseek-harness-desktop"><img src="https://img.shields.io/github/stars/anywhere-labs/deepseek-harness-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2EA44F?style=flat" alt="MIT License"></a>
-  <a href="https://discord.gg/TJeGqKRNM"><img src="https://img.shields.io/badge/Discord-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" alt="Join Discord"></a>
-  <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="Supported platforms: macOS, Windows and Linux">
-</p>
-
-DSH Desktop 将 [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) 的本地 Web UI、Host 服务和插件系统集成到原生桌面应用中。项目固定并原样运行特定上游版本；DSH Desktop 提供窗口、托盘、终端、更新和工作配置，并通过 DeepSeek Harness 提供的插件机制与上游能力组合。
-
-<a id="run"></a>
-
-## 下载与安装
-
-当前正式安装包支持 Windows x64、macOS Universal 和 Linux（x64 与 arm64）。无需额外环境，下载安装，一键使用。
-
-| 平台 | 下载 | 安装方式 |
-| --- | --- | --- |
-| Windows x64 | [下载安装程序](https://www.dshdesktop.cn/api/downloads/windows) | 运行 NSIS 安装程序并按提示完成安装 |
-| macOS Universal | [下载 DMG](https://www.dshdesktop.cn/api/downloads/mac) | 打开 DMG，将 DSH Desktop 拖入 Applications |
-| Linux x64 / arm64 | [GitHub Release](https://github.com/anywhere-labs/dsh-desktop/releases/latest) | 按发行版选择 deb、AppImage 或 tar.gz，见下方 [Linux 安装](#linux) |
-
-<a id="linux"></a>
-
-### Linux 安装
-
-Linux 安装包只在 GitHub Release 发布，x64 与 arm64 各有三种格式：
-
-| 格式 | 适用 | 安装与启动 |
-| --- | --- | --- |
-| deb | Debian、Ubuntu 及其衍生发行版 | `sudo apt install ./DSH-NEXT-<版本>-amd64.deb`（arm64 为 `-arm64.deb`），之后从应用菜单启动 |
-| AppImage | 其他发行版，免安装 | `chmod +x DSH-NEXT-<版本>-x86_64.AppImage`（arm64 为 `-arm64.AppImage`）后直接运行 |
-| tar.gz | 自行管理文件 | 解压 `DSH-NEXT-<版本>-linux-x64.tar.gz`（arm64 为 `-linux-arm64.tar.gz`），运行其中的 `dsh-desktop-next`；不会创建应用菜单入口 |
-
-Ubuntu 24.04 及以上推荐使用 deb，它会安装 Chromium 沙箱需要的 AppArmor 配置。发布页的 `SHA256SUMS.txt` 可用于核验下载的文件。
-
-Linux 版不能在应用内安装更新：发现新版本时应用会提示，并可直接打开该版本的发布页；请下载与当前安装方式相同的格式手动更新。deb 用同样的 `sudo apt install` 命令覆盖安装，AppImage 用新文件替换旧文件。
-
-详细步骤、插件命令和故障排查见[用户指南](docs/user-guide.md)与[常见问题](docs/faq.md)。
-
-我们希望和所有插件作者一起，构建一个开放、可组合、可持续的 DSH 插件生态，让每个插件都能与其他插件共同进步：[DSH 插件生态倡议书](docs/plugin-ecosystem.md)。
-
-<details open>
-<summary>❤️ 赞助商</summary>
-
-| Logo | 简介 |
+| 项 | 值 |
 | --- | --- |
-| <a href="https://dshdesktop.cn/sponsors/wuying"><img src="assets/sponsors/wuying-cloud-computer-logo.png" alt="阿里云无影云电脑" width="96"></a> | [**阿里云 · 无影云电脑**](https://dshdesktop.cn/sponsors/wuying)<br>感谢 **阿里云** 无影云电脑赞助本项目！无影云电脑个人版面向个人用户提供云上电脑服务，将计算、存储和桌面环境放在云端，支持在多类终端上接入使用，并可按需选择不同规格，适合远程办公、学习、开发和轻量创作等场景。<br><br>[**打开微信注册 →**](https://dshdesktop.cn/sponsors/wuying) |
-| <a href="https://www.ucloud.cn/site/active/astraflow?ytag=geo_waituo_dsh"><img src="assets/sponsors/astraflow-logo.png" alt="UCloud 星图 AstraFlow" width="96"></a> | [**UCloud · 星图 AstraFlow**](https://www.ucloud.cn/site/active/astraflow?ytag=geo_waituo_dsh)<br>感谢 **UCloud** 星图 AstraFlow 大模型赞助了本项目！优刻得 **UCloud** 星图 AstraFlow 大模型，支持 200+ 模型一键调用：内置 Kimi K3、DeepSeek V4/V3、Qwen 3、GLM5.2、happyhorse 等全球领先开源大模型，无需自训，开箱即用。<br><br>[**访问官网 →**](https://www.ucloud.cn/site/active/astraflow?ytag=geo_waituo_dsh) |
-| <a href="https://88api.ai/sign-up?aff=VnEb"><img src="assets/sponsors/88api-logo.png" alt="88API" width="120"></a> | [**88API Token 聚合平台**](https://88api.ai/sign-up?aff=VnEb)<br><br>🧠 聚合 GPT、Claude、Gemini、Grok、DeepSeek、Kimi、GLM 等语言与编程模型；<br>🎨 图片模型：GPT-Image、Gemini、Grok 等；<br>🎬 视频模型：Seedance、Veo、MiniMax H3、Kling、Grok 等；<br>🎙️ 语音能力：Whisper、TTS 等。从文案、出图、改图，到视频生成与配音<br>🎁新用户注册送体验额度，可以检测模型能力。站内有人工客服值守！<br>👉香港正规企业运营 稳定供应 全绿满血 不降智 提供发票<br><br>[**立即注册 →**](https://88api.ai/sign-up?aff=VnEb) |
-| <a href="https://www.qiniu.com/ai/free-models/conatus-2026?utm_source=dsh-desktop&utm_medium=oss&utm_campaign=comatus_202611&utm_content=readme"><img src="assets/sponsors/qiniu-logo.png" alt="七牛云" width="96"></a> | [**七牛云**](https://www.qiniu.com/ai/free-models/conatus-2026?utm_source=dsh-desktop&utm_medium=oss&utm_campaign=comatus_202611&utm_content=readme)<br>感谢 **七牛云** 赞助本项目！七牛云（02567.HK）旗下企业级 MaaS 平台，一站式调用全球 150+ 主流模型，兼容全球主流模型厂商协议，覆盖文本、图像、音频、视频、文件处理等全模态处理能力，服务超过 180 万企业级开发者用户。**企业新用户免费领 2000 万 token；年终回馈，新用户[最高免费享 10 亿 Token/日](https://www.qiniu.com/ai/free-models/conatus-2026?utm_source=dsh-desktop&utm_medium=oss&utm_campaign=comatus_202611&utm_content=readme)** |
-| <a href="https://api.fenno.ai/register?aff=KD6EH7CQCF3C&redirect=%2Fpurchase%3Ftab%3Dsubscription%26plan_id%3D12&utm_source=dsh-desktop&utm_medium=oss&utm_campaign=fenno_202611&utm_content=readme"><img src="assets/sponsors/fenno-logo.png" alt="Fenno.ai" width="96"></a> | [**Fenno.ai**](https://api.fenno.ai/register?aff=KD6EH7CQCF3C&redirect=%2Fpurchase%3Ftab%3Dsubscription%26plan_id%3D12&utm_source=dsh-desktop&utm_medium=oss&utm_campaign=fenno_202611&utm_content=readme)<br>感谢 **Fenno.ai** 赞助了本项目！Fenno.ai 是面向编程场景的 API 中转服务商，主营 Codex 中转，把 GPT、Claude、Grok 等编程模型统一到一个 API Key 下，兼容 OpenAI 与 Anthropic 双协议，可直连 Codex、Claude Code、Cline、OpenCode 等主流编程工具，支持国内及海外主体公对公结算与开票。**新用户[1.99 美元体验 50 美元额度](https://api.fenno.ai/register?aff=KD6EH7CQCF3C&redirect=%2Fpurchase%3Ftab%3Dsubscription%26plan_id%3D12&utm_source=dsh-desktop&utm_medium=oss&utm_campaign=fenno_202611&utm_content=readme)；邀请好友最高 20% 返佣，多邀多得。** |
+| 壳的基线 | anywhere-labs/dsh-desktop `v2.0.24-beta.4` |
+| 内核版本 | `0.2.3-alpha.4`（记录在 `upstream.json`） |
+| 产品名 / appId | `DSH Desktop` / `ai.deepseek.dsh.desktop` |
+| 数据目录 | `~/.dsh` |
+| 自动更新 | 关闭，手动换包 |
 
-</details>
+## 跟随官方预发布版
+
+1. 查看 npm 上 `alpha` tag 的版本：
+   `npm view @deepseek-ai/dsh@alpha version`
+2. 修改 `upstream.json` 中 `channels.stable` 的 `sourceVersion` 与 `commit`。
+3. 同步运行时并打包：
+
+   ```bash
+   node scripts/sync-vendored-runtime.mjs --write --channel stable
+   yarn install && yarn build && node scripts/package.ts win
+   ```
+
+4. 覆盖安装新生成的 Setup.exe，并保留上一个可用安装包作为回退。
+
+构建前置：Node `^24.22.3`、corepack 提供的 yarn 4.18、上游子模块（`git submodule update --init --recursive`）。
+
+## 跟随社区版的新功能
+
+```bash
+git fetch upstream
+git merge upstream/master
+```
+
+冲突集中在 `dsh-plugin-desktop-beta/`：本仓库已把该目录改名为 `dsh-plugin-desktop`，合并时保留新功能、目录名按本仓库。
 
 ## 文档
 

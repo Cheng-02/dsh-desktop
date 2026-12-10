@@ -1,80 +1,43 @@
-<p align="center">
-  <a href="https://dshdesktop.cn"><img src="assets/desktop-hero-en.png" alt="DSH Desktop, an open-source desktop client built on DeepSeek Harness" width="100%"></a>
-</p>
-
 <h1 align="center">DSH Desktop</h1>
 
-<p align="center">
-  <strong>An open-source desktop client for Windows, macOS, and Linux, built on DeepSeek Harness.</strong>
-</p>
+<p align="center"><sub>Personal build · based on <a href="https://github.com/anywhere-labs/dsh-desktop">anywhere-labs/dsh-desktop</a> · not affiliated with, endorsed by, or sponsored by DeepSeek or the upstream team</sub></p>
 
-<h3 align="center"><a href="https://dshdesktop.cn">One-click download, ready to use out of the box.</a></h3>
+## What this is
 
-<p align="center">
-  Everything is a plugin — the desktop itself is a plugin.
-</p>
+A personal DSH Desktop build: the community edition's beta channel has been **promoted** to the stable identity, and the runtime is pinned to DeepSeek Harness **pre-releases**. When upstream publishes a new pre, this build is repackaged immediately instead of waiting for the community maintainer.
 
-<p align="center"><sub>An independent community project, not affiliated with, authorized by, or endorsed by DeepSeek.<br>No DeepSeek employee or official upstream DeepSeek Harness team member currently participates in this repository; upstream contributors shown by GitHub are inherited from synchronized fork history.<br><a href="README.md">中文</a> · English</sub></p>
-
-<p align="center">
-  <img src="assets/desktop-chat-en.png" alt="DSH Desktop chat interface in English" width="100%">
-</p>
-
-<p align="center">
-  <a href="https://github.com/anywhere-labs/deepseek-harness-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/anywhere-labs/deepseek-harness-desktop?style=flat&amp;label=release&amp;color=4D6BFE" alt="Latest release"></a>
-  <a href="https://github.com/anywhere-labs/deepseek-harness-desktop/releases"><img src="https://img.shields.io/github/downloads/anywhere-labs/deepseek-harness-desktop/total?style=flat&amp;label=downloads&amp;color=4D6BFE" alt="Total downloads"></a>
-  <a href="https://github.com/anywhere-labs/deepseek-harness-desktop"><img src="https://img.shields.io/github/stars/anywhere-labs/deepseek-harness-desktop?style=flat&amp;label=%E2%98%85&amp;color=08C" alt="GitHub stars"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2EA44F?style=flat" alt="MIT License"></a>
-  <a href="https://discord.gg/TJeGqKRNM"><img src="https://img.shields.io/badge/Discord-5865F2?style=flat&amp;logo=discord&amp;logoColor=white" alt="Join Discord"></a>
-  <img src="https://img.shields.io/badge/macOS%20%7C%20Windows%20%7C%20Linux-4493F8?style=flat-square" alt="Supported platforms: macOS, Windows and Linux">
-</p>
-
-DSH Desktop integrates the local Web UI, Host service, and plugin system from [DeepSeek Harness](https://github.com/deepseek-ai/deepseek-harness) into a native desktop application. It runs a pinned upstream version unchanged, while DSH Desktop provides the window, tray, terminal, updates, and work profiles through the plugin mechanism provided by DeepSeek Harness.
-
-<a id="run"></a>
-
-## Download and install
-
-Current release installers support Windows x64, macOS Universal, and Linux (x64 and arm64). No extra environment is needed — download, install, and start using it with one click.
-
-| Platform | Download | Installation |
-| --- | --- | --- |
-| Windows x64 | [Download installer](https://www.dshdesktop.cn/api/downloads/windows) | Run the NSIS installer and follow its prompts |
-| macOS Universal | [Download DMG](https://www.dshdesktop.cn/api/downloads/mac) | Open the DMG and drag DSH Desktop into Applications |
-| Linux x64 / arm64 | [GitHub Release](https://github.com/anywhere-labs/dsh-desktop/releases/latest) | Pick the deb, AppImage, or tar.gz for your distribution; see [Linux installation](#linux) below |
-
-<a id="linux"></a>
-
-### Linux installation
-
-Linux packages are published only on GitHub Releases, in three formats for both x64 and arm64:
-
-| Format | For | Install and start |
-| --- | --- | --- |
-| deb | Debian, Ubuntu, and their derivatives | `sudo apt install ./DSH-NEXT-<version>-amd64.deb` (`-arm64.deb` on arm64), then start it from the application menu |
-| AppImage | Other distributions, no installation | `chmod +x DSH-NEXT-<version>-x86_64.AppImage` (`-arm64.AppImage` on arm64), then run it |
-| tar.gz | Managing the files yourself | Extract `DSH-NEXT-<version>-linux-x64.tar.gz` (`-linux-arm64.tar.gz` on arm64) and run the `dsh-desktop-next` inside; no application menu entry is created |
-
-On Ubuntu 24.04 and later, prefer the deb: it installs the AppArmor profile the Chromium sandbox needs. Use `SHA256SUMS.txt` from the release page to verify a download.
-
-Linux builds cannot install updates in the app: when a new version is available, the app tells you and offers to open that version's release page, where you download the format you installed and update manually. Install a newer deb with the same `sudo apt install` command, or replace the old AppImage file with the new one.
-
-See the [user guide](docs/user-guide.en.md) and [FAQ](docs/faq.en.md) for plugin commands, platform details, and troubleshooting.
-
-Together with every plugin author, we want to build an open, composable, and sustainable DSH plugin ecosystem where plugins grow alongside each other. Read the [DSH plugin ecosystem manifesto](docs/plugin-ecosystem.en.md).
-
-<details open>
-<summary>❤️ Sponsors</summary>
-
-| Logo | Introduction |
+| Item | Value |
 | --- | --- |
-| <a href="https://dshdesktop.cn/sponsors/wuying"><img src="assets/sponsors/wuying-cloud-computer-logo.png" alt="Alibaba Cloud Wuying Cloud Computer" width="96"></a> | [**Alibaba Cloud · Wuying Cloud Computer**](https://dshdesktop.cn/sponsors/wuying)<br>Thanks to **Alibaba Cloud** Wuying Cloud Computer for sponsoring this project. Wuying Cloud Computer Personal Edition provides a cloud desktop for individual users, with compute, storage, and the desktop environment hosted in the cloud. It supports access from multiple device types and lets users choose specifications on demand, making it useful for remote work, learning, development, and lightweight creative workflows.<br><br>[**Register in WeChat →**](https://dshdesktop.cn/sponsors/wuying) |
-| <a href="https://astraflow.ucloud.cn/modelverse/playground?ytag=geo_waituo_dsh"><img src="assets/sponsors/astraflow-logo.png" alt="UCloud AstraFlow" width="96"></a> | [**UCloud · AstraFlow**](https://astraflow.ucloud.cn/modelverse/playground?ytag=geo_waituo_dsh)<br>Thanks to **UCloud** AstraFlow for sponsoring this project. **UCloud** AstraFlow ModelVerse supports one-click access to 200+ models, including Kimi K3, DeepSeek V4/V3, Qwen 3, GLM5.2, happyhorse, and other leading open-source models worldwide, with no self-training required.<br><br>[**Visit website →**](https://astraflow.ucloud.cn/modelverse/playground?ytag=geo_waituo_dsh) |
-| <a href="https://88api.ai/sign-up?aff=VnEb"><img src="assets/sponsors/88api-logo.png" alt="88API" width="120"></a> | [**88API Token Aggregation Platform**](https://88api.ai/sign-up?aff=VnEb)<br><br>🧠 Access language and coding models including GPT, Claude, Gemini, Grok, DeepSeek, Kimi, and GLM;<br>🎨 Image models: GPT-Image, Gemini, Grok, and more;<br>🎬 Video models: Seedance, Veo, MiniMax H3, Kling, Grok, and more;<br>🎙️ Speech capabilities: Whisper, TTS, and more. From copywriting and image generation and editing to video generation and voiceovers.<br>🎁 New users receive trial credits upon registration to test model capabilities. Live customer support is available on the site!<br>👉 Operated by a registered Hong Kong company · Stable availability · Fully operational, full-capability service · No reduced model intelligence · Invoices available<br><br>[**Register now →**](https://88api.ai/sign-up?aff=VnEb) |
-| <a href="https://www.qiniu.com/ai/free-models/conatus-2026?utm_source=dsh-desktop&utm_medium=oss&utm_campaign=comatus_202611&utm_content=readme"><img src="assets/sponsors/qiniu-logo.png" alt="Qiniu Cloud" width="96"></a> | [**Qiniu Cloud**](https://www.qiniu.com/ai/free-models/conatus-2026?utm_source=dsh-desktop&utm_medium=oss&utm_campaign=comatus_202611&utm_content=readme)<br>Thanks to **Qiniu Cloud** for sponsoring this project! Qiniu Cloud (02567.HK) runs an enterprise-grade MaaS platform that gives one-stop access to 150+ leading models worldwide. It is compatible with the protocols of major model vendors, covers text, image, audio, video, and file processing, and serves more than 1.8 million enterprise developers. **New enterprise users get 20 million free tokens; as a year-end offer, new users can [get up to 1 billion free tokens per day](https://www.qiniu.com/ai/free-models/conatus-2026?utm_source=dsh-desktop&utm_medium=oss&utm_campaign=comatus_202611&utm_content=readme).** |
-| <a href="https://api.fenno.ai/register?aff=KD6EH7CQCF3C&redirect=%2Fpurchase%3Ftab%3Dsubscription%26plan_id%3D12&utm_source=dsh-desktop&utm_medium=oss&utm_campaign=fenno_202611&utm_content=readme"><img src="assets/sponsors/fenno-logo.png" alt="Fenno.ai" width="96"></a> | [**Fenno.ai**](https://api.fenno.ai/register?aff=KD6EH7CQCF3C&redirect=%2Fpurchase%3Ftab%3Dsubscription%26plan_id%3D12&utm_source=dsh-desktop&utm_medium=oss&utm_campaign=fenno_202611&utm_content=readme)<br>Thanks to **Fenno.ai** for sponsoring this project! Fenno.ai is an API relay service built for coding, focused on Codex. It brings GPT, Claude, Grok, and other coding models under a single API key, supports both the OpenAI and Anthropic protocols, and connects directly to Codex, Claude Code, Cline, OpenCode, and other popular coding tools. Business-to-business settlement and invoicing are available for both mainland China and overseas entities. **New users can [try $50 of credit for $1.99](https://api.fenno.ai/register?aff=KD6EH7CQCF3C&redirect=%2Fpurchase%3Ftab%3Dsubscription%26plan_id%3D12&utm_source=dsh-desktop&utm_medium=oss&utm_campaign=fenno_202611&utm_content=readme); invite friends to earn up to 20% commission — the more you invite, the more you earn.** |
+| Shell baseline | anywhere-labs/dsh-desktop `v2.0.24-beta.4` |
+| Runtime version | `0.2.3-alpha.4` (recorded in `upstream.json`) |
+| Product name / appId | `DSH Desktop` / `ai.deepseek.dsh.desktop` |
+| Data directory | `~/.dsh` |
+| Auto-update | Disabled; install new builds manually |
 
-</details>
+## Tracking upstream pre-releases
+
+1. Check the `alpha` dist-tag on npm:
+   `npm view @deepseek-ai/dsh@alpha version`
+2. Update `sourceVersion` and `commit` under `channels.stable` in `upstream.json`.
+3. Re-vendor the runtime and package:
+
+   ```bash
+   node scripts/sync-vendored-runtime.mjs --write --channel stable
+   yarn install && yarn build && node scripts/package.ts win
+   ```
+
+4. Install the new Setup.exe over the previous version, and keep the last working installer as a fallback.
+
+Prerequisites: Node `^24.22.3`, yarn 4.18 via corepack, and the upstream submodule (`git submodule update --init --recursive`).
+
+## Pulling in community features
+
+```bash
+git fetch upstream
+git merge upstream/master
+```
+
+Conflicts concentrate in `dsh-plugin-desktop-beta/`: this repository renamed that directory to `dsh-plugin-desktop`, so take the new features and keep this repository's directory names.
 
 ## Documentation
 
