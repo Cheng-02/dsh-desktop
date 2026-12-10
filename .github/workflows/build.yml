@@ -43,8 +43,8 @@ jobs:
         with:
           name: dsh-desktop-windows-x64-${{ github.run_number }}
           path: |
-            dsh-plugin-desktop/dist/**/*.exe
-            dsh-plugin-desktop/dist/**/*.zip
+            dsh-plugin-desktop/dist/*.exe
+            dsh-plugin-desktop/dist/*.zip
           if-no-files-found: error
           retention-days: 14
 
@@ -53,8 +53,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: |
-            dsh-plugin-desktop/dist/**/*.exe
-            dsh-plugin-desktop/dist/**/*.zip
+            dsh-plugin-desktop/dist/*.exe
+            dsh-plugin-desktop/dist/*.zip
 
   macos-x64:
     continue-on-error: true
