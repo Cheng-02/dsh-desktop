@@ -12,6 +12,7 @@ permissions:
 jobs:
   windows-x64:
     runs-on: windows-latest
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
         with:
@@ -19,36 +20,38 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.22.3
+          node-version: '24.22.3'
 
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
 
-      - name: Enable corepack
+      - name: Enable Yarn 4
         run: corepack enable
 
       - name: Install dependencies
-        run: yarn install
+        run: corepack yarn install
 
       - name: Build
-        run: yarn build
+        run: corepack yarn build
 
       - name: Package Windows installer
+        working-directory: dsh-plugin-desktop
         run: node scripts/package.ts win
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dsh-desktop-windows-x64
+          name: dsh-desktop-windows-x64-${{ github.run_number }}
           path: |
             dsh-plugin-desktop/dist/**/*.exe
             dsh-plugin-desktop/dist/**/*.zip
-            dsh-plugin-desktop/dist/**/*.yml
           if-no-files-found: error
+          retention-days: 14
 
   macos-x64:
-    # macos-13 is the last Intel (x64) runner image: the DMG must match an x64 Hackintosh.
+    # macos-13 is the Intel runner image: the DMG must match an x64 Hackintosh.
     runs-on: macos-13
+    timeout-minutes: 90
     env:
       DSH_MAC_SMOKE_ARCH: x64
       DSH_MAC_SMOKE_TARGET: dmg
@@ -59,24 +62,26 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 24.22.3
+          node-version: '24.22.3'
 
-      - name: Enable corepack
+      - name: Enable Yarn 4
         run: corepack enable
 
       - name: Install dependencies
-        run: yarn install
+        run: corepack yarn install
 
       - name: Build
-        run: yarn build
+        run: corepack yarn build
 
       - name: Package unsigned x64 DMG
+        working-directory: dsh-plugin-desktop
         run: node scripts/package.ts mac-smoke
 
       - uses: actions/upload-artifact@v4
         with:
-          name: dsh-desktop-macos-x64
+          name: dsh-desktop-macos-x64-${{ github.run_number }}
           path: |
             dsh-plugin-desktop/dist/mac-smoke/**/*.dmg
             dsh-plugin-desktop/dist/mac-smoke/**/*.zip
           if-no-files-found: error
+          retention-days: 14
