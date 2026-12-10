@@ -49,8 +49,8 @@ jobs:
           retention-days: 14
 
   macos-x64:
-    # macos-13 is the Intel runner image: the DMG must match an x64 Hackintosh.
-    runs-on: macos-13
+    # macos-15-intel is the Intel runner label: the DMG must match an x64 Hackintosh.
+    runs-on: macos-15-intel
     timeout-minutes: 90
     env:
       DSH_MAC_SMOKE_ARCH: x64

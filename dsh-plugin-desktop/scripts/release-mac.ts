@@ -12,7 +12,8 @@ import {
 import { prepareInstalledMacUniversalRuntime, type MacSmokeArchitecture } from './mac-universal.ts'
 import { prepareFsExtForElectron } from './prepare-fs-ext.ts'
 import { electronBuilderEnvironment } from './electron-builder-environment.ts'
-import { desktopRuntimeTargets, prepareDesktopInterpreters, primaryRuntimeDirectory, verifyPreparedDesktopRuntime } from './prepare-runtime.ts'
+import { desktopRuntimeTargets, prepareDesktopInterpreters, verifyPreparedDesktopRuntime } from './prepare-runtime-stable.ts'
+import { primaryRuntimeDirectory } from './prepare-runtime.ts'
 import { signMacRuntime, withMacSigningIdentity } from './sign-runtime.ts'
 
 /** Application one release DMG holds: one CPU's, or the universal application carrying both. */

@@ -21,7 +21,7 @@ import {
   FORBIDDEN_MACOS_UNIVERSAL_ENTRIES,
   MACOS_UNIVERSAL_NATIVE_ENTRIES,
 } from './mac-universal.ts'
-import { expectedDesktopVersion, verifyDesktopRuntimeTree } from './prepare-runtime.ts'
+import { expectedDesktopVersion, verifyDesktopRuntimeTree } from './prepare-runtime-stable.ts'
 
 /** Resolve a package root even when its exports hide `package.json`. */
 export function resolveRuntimePackageRoot(

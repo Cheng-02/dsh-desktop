@@ -14,7 +14,7 @@ import {
 } from './mac-universal.ts'
 import { prepareFsExtForElectron } from './prepare-fs-ext.ts'
 import { electronBuilderEnvironment } from './electron-builder-environment.ts'
-import { prepareDesktopInterpreters, verifyPreparedDesktopRuntime } from './prepare-runtime.ts'
+import { prepareDesktopInterpreters, verifyPreparedDesktopRuntime } from './prepare-runtime-stable.ts'
 
 const MAC_COMPRESSION_LEVELS = new Set(['store', 'normal', 'maximum'])
 

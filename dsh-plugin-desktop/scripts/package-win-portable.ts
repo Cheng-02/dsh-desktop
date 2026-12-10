@@ -6,7 +6,7 @@ import {
   createWindowsPackageOptions,
   packageWindowsArtifact,
 } from './package-win.ts'
-import { prepareDesktopInterpreters } from './prepare-runtime.ts'
+import { prepareDesktopInterpreters } from './prepare-runtime-stable.ts'
 
 const invokedPath = process.argv[1]
 if (invokedPath !== undefined && invokedPath === fileURLToPath(import.meta.url)) {
