@@ -8,7 +8,7 @@
 
 | 项 | 值 |
 | --- | --- |
-| 壳的基线 | anywhere-labs/dsh-desktop `v2.0.24-beta.4` |
+| 壳的基线 | anywhere-labs/dsh-desktop 提交 `a880319` |
 | 内核版本 | `0.2.3-alpha.4`（记录在 `upstream.json`） |
 | 产品名 / appId | `DSH Desktop` / `ai.deepseek.dsh.desktop` |
 | 数据目录 | `~/.dsh` |

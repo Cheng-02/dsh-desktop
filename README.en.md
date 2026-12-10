@@ -8,7 +8,7 @@ A personal DSH Desktop build: the community edition's pre-release channel has be
 
 | Item | Value |
 | --- | --- |
-| Shell baseline | anywhere-labs/dsh-desktop `v2.0.24-beta.4` |
+| Shell baseline | anywhere-labs/dsh-desktop 提交 `a880319` |
 | Runtime version | `0.2.3-alpha.4` (recorded in `upstream.json`) |
 | Product name / appId | `DSH Desktop` / `ai.deepseek.dsh.desktop` |
 | Data directory | `~/.dsh` |

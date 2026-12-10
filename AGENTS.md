@@ -1,6 +1,6 @@
 > **本仓库的维护规矩（优先级高于下文；下文是上游原文，部分已过时）**
 >
-> 这是 `anywhere-labs/dsh-desktop` 的个人分支：壳取自 tag `v2.0.24-beta.4`，并统一为 stable 身份；内核跟官方 DeepSeek Harness 的预发布版。
+> 这是 `anywhere-labs/dsh-desktop` 的个人分支：壳取自上游提交 `a880319`，并统一为 stable 身份；内核跟官方 DeepSeek Harness 的预发布版。
 
 ## 仓库现状
 
