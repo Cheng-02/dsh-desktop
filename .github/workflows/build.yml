@@ -7,7 +7,7 @@ on:
       - 'v*'
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   windows-x64:
@@ -48,6 +48,14 @@ jobs:
           if-no-files-found: error
           retention-days: 14
 
+      - name: Publish release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dsh-plugin-desktop/dist/**/*.exe
+            dsh-plugin-desktop/dist/**/*.zip
+
   macos-x64:
     continue-on-error: true
     # macos-15-intel is the Intel runner label: the DMG must match an x64 Hackintosh.
@@ -86,3 +94,11 @@ jobs:
             dsh-plugin-desktop/dist/mac-smoke/**/*.zip
           if-no-files-found: error
           retention-days: 14
+
+      - name: Publish release (macOS)
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            dsh-plugin-desktop/dist/mac-smoke/**/*.dmg
+            dsh-plugin-desktop/dist/mac-smoke/**/*.zip
