@@ -81,3 +81,9 @@ This repository owns the desktop product around an unmodified DeepSeek Harness c
 - Keep graphical application launch explicit. Builds, typechecks, unit tests, and Loader smokes must remain headless-safe.
 - Commit before major changes of direction and keep the submodule pin update separate from desktop behavior changes.
 - Keep the repository topology and package-manager split consistent with the [owning Agent Note](.agents/notes/implemented/process/2026-08-15-pinned-upstream-and-isolated-yarn-workspace.md).
+
+## 已知坑（2026-12-10 实测）
+
+- **beta 包不是完整产品**：它有 318 个文件不带实现，直接引用 `../../dsh-plugin-desktop/...`（stable 包）。把 beta 改名顶替 stable 后，必须从 tag `a880319` 把 stable 的缺失文件补回同一目录，否则大批 `Module not found`。
+- **`src/system-proxy.ts` 同名不同职**：beta 版是宿主侧探测，stable 版是主进程 PAC 解析。合并后变成 self-import（`buildDesktopProxyOverlay is not exported`）。已把 stable 版拆成 `src/system-proxy-shared.ts`，beta 版只改引用路径。
+- 以后同步作者的 beta 内容时，先做一次“跨包引用检查”，再构建；不要直接 `git merge` 后编译。
