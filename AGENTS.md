@@ -6,6 +6,7 @@
 
 - 只有一个产品：`dsh-plugin-desktop`（由上游预发布包改名而来）。身份固定为：产品名 `DSH Desktop`、appId `ai.deepseek.dsh.desktop`、数据目录 `~/.dsh`、更新通道 `stable`。
 - `upstream.json` 只有 `stable` 一条通道，`package` 指向 `dsh-plugin-desktop`。
+- **版本号 = 官方 harness 版本**：`dsh-plugin-desktop/package.json` 的 `version` 必须等于 `upstream.json` 的 `sourceVersion`；每次同步官方 pre 时一起改，不用自己的版本序列。
 - workspaces 只有 `dsh-plugin-desktop` 和 `dsh-community-market`；`dsh-desktop-next`、`dsh-community-fabric` 已删除。
 - `origin` = 用户自己的 GitHub 仓库；`upstream` = `anywhere-labs/dsh-desktop`，只在用户要求同步作者功能时使用。
 
