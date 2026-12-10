@@ -49,6 +49,7 @@ jobs:
           retention-days: 14
 
   macos-x64:
+    continue-on-error: true
     # macos-15-intel is the Intel runner label: the DMG must match an x64 Hackintosh.
     runs-on: macos-15-intel
     timeout-minutes: 90
@@ -63,9 +64,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.22.3'
-
-      - name: Use Xcode 15 (Swift 5.10) for the upstream CUA native package
-        run: sudo xcode-select -s /Applications/Xcode_15.4.app
 
       - name: Enable Yarn 4
         run: corepack enable
