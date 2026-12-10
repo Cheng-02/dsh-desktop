@@ -3,35 +3,46 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Context } from '@deepseek-ai/cordis'
 import type { BundleInfo } from '@deepseek-ai/dsh-api-remotes/client'
 import type { PropsLocale, PropsRuntime } from '@deepseek-ai/dsh-client-ui-slots'
+import type {} from '@deepseek-ai/dsh-client-locale/client'
 import type {} from '@deepseek-ai/dsh-client-ui-plugin-manager/client'
 import type {} from '@deepseek-ai/dsh-plugin-market/types'
 import {
   Button, IconWarningOutlineRegular, Modal, StateDot, Switch, Tag,
 } from '@deepseek-ai/dsh-client-ui-primitives'
+import { readMarketState } from '../../../dsh-community-market/src/client/api.ts'
 import { Choice, MARKET_OPTIONS, marketBody, marketTitle } from './DesktopSettingsSection.tsx'
-import { en as desktopEn, zh as desktopZh, type DesktopSettingsLocaleKey } from './desktop-settings-locales.ts'
+import { en as desktopEn, zh as desktopZh, type DesktopSettingsLocaleKey } from '../../../dsh-plugin-desktop/src/client/desktop-settings-locales.ts'
+import { ComputerUseSettings } from './computer-use.tsx'
+import { ComputerUsePluginArtwork } from './computer-use-command-ui.tsx'
+import { readOfficialBundles } from './official-plugin-snapshot.ts'
 import {
   BUILT_IN_MARKET_SOURCES, COMMUNITY_MARKET as COMMUNITY, configureSingleMarketToOfficial, DSH_MARKET as MARKET,
   importMarketSourcesToOfficial, marketToggleTargets, OFFICIAL_CONFIGURABLE_MARKET_SOURCES, OFFICIAL_MARKET,
-  REMOTE_CONTROL_BUNDLE, removeMarketSourcesFromOfficial, resolveActiveMarketSource, toggleMarketEndpointInOfficial,
+  readDshMarketRegion, removeMarketSourcesFromOfficial, resolveActiveMarketSource, toggleMarketEndpointInOfficial,
   type BuiltInMarketKey, type MarketName, type MarketRuntimeState,
 } from './market-toggle.ts'
+import { BETA_ON_DEMAND, OFFICIAL_ENVIRONMENT_BUNDLE, OFFICIAL_IM_BUNDLE, OFFICIAL_OAR_SUBAGENTS, OFFICIAL_PLUGIN_INDEX } from '../upstream-family-labels.ts'
+import type { LaunchPresetBundle } from '../launch-presets.ts'
+import { registerLaunchPresets } from './launch-presets.tsx'
 
-export { REMOTE_CONTROL_BUNDLE }
-const REMOTE = REMOTE_CONTROL_BUNDLE
-const PLUGIN_CONTROLS_LOCALE = 'desktop.settings' as const
+const REMOTE = '@agents-anywhere/dsh-bridge-next'
+const ORGANIZE = '@agents-anywhere/dsh-organize'
+const AGENT_BRIDGE = '@agents-anywhere/dsh-agent-bridge'
+const COMPUTER_ITEM = 'desktop-next-computer-use'
 
 type Translate = (cn: string, en: string) => string
 
-async function readCommunityMarketSources(signal?: AbortSignal): Promise<MarketRuntimeState['communitySources']> {
-  const response = await fetch('/api/community-market/state', {
-    cache: 'no-store',
-    ...(signal === undefined ? {} : { signal }),
-  })
-  if (!response.ok) return undefined
-  const payload = await response.json() as { readonly sources?: MarketRuntimeState['communitySources'] }
-  return Array.isArray(payload.sources) ? payload.sources : undefined
-}
+/** Launch choices of the OAR provider rows, on their configuration pages. */
+const OAR_LAUNCH_PRESETS: LaunchPresetBundle | undefined = OFFICIAL_OAR_SUBAGENTS
+
+/** The Beta plugins group on the Plugins page includes OAR subagents, Environment, IM bots and on-demand sidechat. */
+export const BETA_PLUGINS_GROUP = 'beta'
+export const BETA_PLUGIN_BUNDLES: readonly string[] = [
+  ...OAR_LAUNCH_PRESETS === undefined ? [] : [OAR_LAUNCH_PRESETS.bundle],
+  ...OFFICIAL_ENVIRONMENT_BUNDLE === undefined ? [] : [OFFICIAL_ENVIRONMENT_BUNDLE],
+  ...OFFICIAL_IM_BUNDLE === undefined ? [] : [OFFICIAL_IM_BUNDLE],
+  ...Object.values(BETA_ON_DEMAND),
+]
 
 interface BundlesCacheEntry {
   loaded: boolean
@@ -69,26 +80,46 @@ function getBundlesCache(context: Context): BundlesCacheEntry {
 }
 
 // The cache fills on the first mount, never at registration. listBundles reads
-// every bundle manifest synchronously on the Host; calling it at startup stalls
-// the account, credential, and onboarding RPCs the first window waits on (the
-// official manager loads lazily).
+// every bundle manifest synchronously on the Host and listPlugins walks the
+// whole inventory; calling them at startup stalls the account, credential, and
+// onboarding RPCs the first window waits on (the official manager loads lazily).
 export function registerPluginControls(ctx: Context): void {
-  ctx.inject?.(['remote', 'remote.pluginManager', 'remote.pluginMarket'], inner => {
-    inner.slots.inject('plugins.overview', () => inner.slots.register({
-      name: 'plugins.overview',
-      id: 'desktop-plugins',
-      order: 0,
-      locale: PLUGIN_CONTROLS_LOCALE,
-      inject: () => ({ context: inner }),
-    }, PluginControls))
+  ctx.inject(['remote', 'remote.pluginManager', 'remote.pluginMarket'], inner => {
+    inner.slots.inject('plugins.overview', () => {
+      const dispose = inner.slots.register({ name: 'plugins.overview', id: 'desktop-next', order: 0,
+        locale: 'desktop-next', inject: () => ({ context: inner }),
+      }, PluginControls)
+      const hidden = [COMMUNITY, MARKET, REMOTE, ORGANIZE, AGENT_BRIDGE]
+        .map(key => inner.slots.register({ name: 'plugins.bundle.hidden', key }, () => null))
+      // The members leave the official lists for this group's section and More page, which draw the official cards.
+      const group = BETA_PLUGIN_BUNDLES.length === 0 ? () => {} : inner.slots.register({ name: 'plugins.group', id: BETA_PLUGINS_GROUP,
+        order: 0, label: () => inner.locale.bind('desktop-next')('language') === 'zh' ? 'Beta 插件' : 'Beta plugins',
+        locale: 'desktop-next', inject: () => ({ bundles: BETA_PLUGIN_BUNDLES }),
+      }, BetaPluginsNotice)
+      const item = inner.slots.register({ name: 'plugins.item', id: COMPUTER_ITEM,
+        label: () => inner.locale.bind('desktop-next')('language') === 'zh' ? 'Computer Use（Next）' : 'Computer Use (Next)',
+        locale: 'desktop-next', inject: () => ({ context: inner }),
+      }, ComputerUseItem)
+      const hiddenItem = inner.slots.register({ name: 'plugins.item.hidden', key: COMPUTER_ITEM }, () => null)
+      const actions = inner.slots.register({ name: 'plugins.detail.actions', id: COMPUTER_ITEM,
+        locale: 'desktop-next', inject: () => ({ context: inner }),
+      }, ComputerUseActions)
+      return () => { group(); actions(); hiddenItem(); item(); for (const off of hidden) off(); dispose() }
+    })
+    if (OAR_LAUNCH_PRESETS !== undefined) registerLaunchPresets(inner, OAR_LAUNCH_PRESETS)
   })
 }
 
-export function PluginControls({
-  context,
-  t: translate,
-  onOpenBundle,
-}: PropsLocale<typeof PLUGIN_CONTROLS_LOCALE> & PropsRuntime<'plugins.overview'> & { context: Context }) {
+/** The notice the Beta plugins page shows above its cards. */
+function BetaPluginsNotice({ t }: PropsLocale<'desktop-next'> & PropsRuntime<'plugins.group'> & { bundles: readonly string[] }) {
+  return <p className="dshNextBetaPluginsNotice" data-next-beta-plugins-notice>
+    {t('language') === 'zh'
+      ? '这些插件由官方提供，请按需下载、配置和开启，目前可能还不完善'
+      : 'These plugins come from the official DeepSeek Harness releases. Download, configure and enable them as you need them; they may still be incomplete.'}
+  </p>
+}
+
+function PluginControls({ context, t: translate, onOpenBundle, onOpenItem }: PropsLocale<'desktop-next'> & PropsRuntime<'plugins.overview'> & { context: Context }) {
   const zh = translate('language') === 'zh'
   const t = (cn: string, en: string): string => zh ? cn : en
   const desktopCopy = zh ? desktopZh : desktopEn
@@ -129,6 +160,8 @@ export function PluginControls({
   const community = bundles.find(row => row.name === COMMUNITY)
   const market = bundles.find(row => row.name === MARKET)
   const remoteRow = bundles.find(row => row.name === REMOTE)
+  const organizeRow = bundles.find(row => row.name === ORGANIZE)
+  const agentBridgeRow = bundles.find(row => row.name === AGENT_BRIDGE)
   useEffect(() => {
     if (community?.enabled && !market?.enabled) {
       cache.preferredMarket = COMMUNITY
@@ -197,6 +230,21 @@ export function PluginControls({
         <RemoteControlSettings context={context} t={t} row={remoteRow} loading={loading}
           onChanged={() => { refresh(value => value + 1) }} />
       </PluginCard>
+      <PluginCard title={t('Computer Use（Next）', 'Computer Use (Next)')} description={computerDescription(t)}
+        icon={<ComputerUsePluginArtwork size={36} />} onOpen={() => { onOpenItem(COMPUTER_ITEM) }}>
+        <ComputerUseSettings context={context} zh={zh} />
+      </PluginCard>
+      <PluginCard title={t('插件整理', 'Plugin Organize')} description={organizeDescription(t)}
+        icon={<BundleArtwork key={organizeRow?.meta?.icon} src={organizeRow?.meta?.icon} fallback={<OrganizePluginArtwork size={36} />} />} onOpen={() => { onOpenBundle(ORGANIZE) }}>
+        <OrganizeSettings context={context} t={t} row={organizeRow} loading={loading}
+          onChanged={() => { refresh(value => value + 1) }} />
+      </PluginCard>
+      <PluginCard title={t('Agent 接入', 'Agent Bridge')} description={agentBridgeDescription(t)}
+        icon={<BundleArtwork key={agentBridgeRow?.meta?.icon} src={agentBridgeRow?.meta?.icon} fallback={<AgentBridgePluginArtwork size={36} />} />} onOpen={() => { onOpenBundle(AGENT_BRIDGE) }}>
+        <AgentBridgeSettings context={context} t={t} row={agentBridgeRow} loading={loading}
+          onOpen={() => { onOpenBundle(AGENT_BRIDGE) }}
+          onChanged={() => { refresh(value => value + 1) }} />
+      </PluginCard>
     </div>
     {notice && <p role="status" className="dshDesktopSettingsHint">{notice}</p>}
     {error && <div role="alert" className="dshDesktopSettingsError">{error} <Button variant="outline" size="sm" disabled={loading || busy} onClick={() => { setError(''); refresh(value => value + 1) }}>{t('重试', 'Retry')}</Button></div>}
@@ -232,11 +280,13 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
   const t: Translate = (cn, en) => zh ? cn : en
   const [runtime, setRuntime] = useState<MarketRuntimeState>({})
   const [configuredUrls, setConfiguredUrls] = useState<string[]>([])
-  const [busyAction, setBusyAction] = useState<string | null>(null)
+  const [busyKeys, setBusyKeys] = useState<readonly string[]>([])
+  const pendingKeys = useRef(new Set<string>())
+  const operations = useRef(Promise.resolve())
   const [error, setError] = useState('')
   const [revision, refresh] = useState(0)
 
-  const importing = busyAction !== null
+  const busy = (key: string): boolean => busyKeys.includes(key)
   const communityEnabled = bundles.find(row => row.name === COMMUNITY)?.enabled === true
   const dshMarketEnabled = bundles.find(row => row.name === MARKET)?.enabled === true
   const officialRow = bundles.find(row => row.name === OFFICIAL_MARKET)
@@ -259,21 +309,16 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
       const nextRuntime: { communitySources?: MarketRuntimeState['communitySources']; dshMarketRegion?: 'global' | 'china' } = {}
       if (communityEnabled) {
         try {
-          nextRuntime.communitySources = await readCommunityMarketSources(controller.signal)
+          const state = await readMarketState(controller.signal)
+          nextRuntime.communitySources = state.sources
         } catch {
           // Fallback to default community provider if the host route is still warming up.
         }
       }
       if (dshMarketEnabled) {
-        try {
-          const response = await fetch('/dshmarket/settings', { cache: 'no-store', signal: controller.signal })
-          if (response.ok) {
-            const payload = await response.json() as { region?: unknown }
-            if (payload.region === 'global' || payload.region === 'china') nextRuntime.dshMarketRegion = payload.region
-          }
-        } catch {
-          // Fallback to default dshmarket region when unavailable.
-        }
+        // Unset while dshmarket's status route is unavailable, which selects the default region.
+        const region = await readDshMarketRegion(controller.signal)
+        if (region !== undefined) nextRuntime.dshMarketRegion = region
       }
       if (!disposed) setRuntime(nextRuntime)
       if (officialEnabled) {
@@ -291,10 +336,25 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
   const activeMarketDef = BUILT_IN_MARKET_SOURCES.find(item => item.key === resolution.marketKey) ?? BUILT_IN_MARKET_SOURCES[0]!
   const configuredSet = new Set(configuredUrls)
 
-  const handleToggleOfficialMarket = async (enabled: boolean): Promise<void> => {
-    if (busyAction !== null) return
-    setBusyAction('official-toggle'); setError('')
-    try {
+  /**
+   * Mark only the clicked control busy. Operations still run one at a time: each reads the configured index list and
+   * writes it back whole, so two running together would drop one of the changes.
+   */
+  const run = (key: string, operation: () => Promise<void>): void => {
+    if (pendingKeys.current.has(key)) return
+    pendingKeys.current.add(key)
+    setBusyKeys([...pendingKeys.current]); setError('')
+    operations.current = operations.current.then(operation).catch((failure: unknown) => {
+      setError(failure instanceof Error ? failure.message : String(failure))
+    }).finally(() => {
+      pendingKeys.current.delete(key)
+      setBusyKeys([...pendingKeys.current])
+      refresh(value => value + 1)
+    })
+  }
+
+  const handleToggleOfficialMarket = (enabled: boolean): void => {
+    run('official-toggle', async () => {
       const result = await context.remote.pluginManager.setBundleEnabled(OFFICIAL_MARKET, enabled)
       if (!result.ok) throw new Error(result.error.message)
       const change = result.value
@@ -303,34 +363,20 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
       }
       if (!enabled) setConfiguredUrls([])
       onChanged()
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
-    } finally {
-      setBusyAction(null)
-      refresh(value => value + 1)
-    }
+    })
   }
 
-  const handleImport = async (): Promise<void> => {
-    if (busyAction !== null) return
-    setBusyAction('all'); setError('')
-    try {
+  const handleImport = (): void => {
+    run('all', async () => {
       const result = await importMarketSourcesToOfficial(context.remote, resolution, officialEnabled, runtime)
       setConfiguredUrls([...result.configuredUrls])
       reloadDiscoverIndexesIfMounted(context)
       onChanged()
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
-    } finally {
-      setBusyAction(null)
-      refresh(value => value + 1)
-    }
+    })
   }
 
-  const handleConfigureSingle = async (marketKey: BuiltInMarketKey, currentlyConfigured: boolean): Promise<void> => {
-    if (busyAction !== null) return
-    setBusyAction(marketKey); setError('')
-    try {
+  const handleConfigureSingle = (marketKey: BuiltInMarketKey, currentlyConfigured: boolean): void => {
+    run(marketKey, async () => {
       if (currentlyConfigured) {
         const nextUrls = await removeMarketSourcesFromOfficial(context.remote, marketKey)
         setConfiguredUrls([...nextUrls])
@@ -341,28 +387,16 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
         reloadDiscoverIndexesIfMounted(context)
         onChanged()
       }
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
-    } finally {
-      setBusyAction(null)
-      refresh(value => value + 1)
-    }
+    })
   }
 
-  const handleToggleEndpoint = async (endpointUrl: string, enable: boolean): Promise<void> => {
-    if (busyAction !== null) return
-    setBusyAction(endpointUrl); setError('')
-    try {
+  const handleToggleEndpoint = (endpointUrl: string, enable: boolean): void => {
+    run(endpointUrl, async () => {
       const result = await toggleMarketEndpointInOfficial(context.remote, endpointUrl, enable, officialEnabled)
       setConfiguredUrls([...result.configuredUrls])
       if (enable) reloadDiscoverIndexesIfMounted(context)
       onChanged()
-    } catch (failure) {
-      setError(failure instanceof Error ? failure.message : String(failure))
-    } finally {
-      setBusyAction(null)
-      refresh(value => value + 1)
-    }
+    })
   }
 
   return <Modal open={open} onClose={onClose} title={t('来源配置', 'Source configuration')}
@@ -372,12 +406,12 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
         <div className="dshNextMarketSourceNoticeCopy">
           <IconWarningOutlineRegular size={14} aria-hidden="true" />
           <span>{t(
-            '“快速配置”会自动开启官方的“自定义插件市场”插件，直接配置下方已适配官方索引格式的内置插件市场（dsh-market）默认源，并将其同步为选中源。',
-            '"Quick configuration" automatically enables the official "Custom Plugin Market" plugin, configures the default source of the adapted built-in plugin market below (dsh-market), and syncs it as the selected source.',
+            `“快速配置”会自动开启官方的“${OFFICIAL_PLUGIN_INDEX.title.zh}”插件，配置下方各插件市场的默认源，并选中当前所用插件市场对应的源；未开启插件市场或其没有对应源时，选中 dsh-market 默认源。`,
+            `"Quick configuration" automatically enables the official "${OFFICIAL_PLUGIN_INDEX.title.en}" plugin, configures the default source of each plugin market below, and selects the source of the plugin market you use; when no plugin market is enabled or it has no adapted source, the dsh-market default source is selected.`,
           )}</span>
         </div>
-        <Button variant="primary" size="sm" disabled={importing} onClick={() => { void handleImport() }}>
-          {busyAction === 'all' ? t('正在配置…', 'Configuring…') : t('快速配置', 'Quick configuration')}
+        <Button variant="primary" size="sm" disabled={busy('all')} onClick={() => { handleImport() }}>
+          {busy('all') ? t('正在配置…', 'Configuring…') : t('快速配置', 'Quick configuration')}
         </Button>
       </div>
       {error && <p role="alert" className="dshDesktopSettingsError">{error}</p>}
@@ -387,13 +421,13 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
             <strong>{t('当前使用的插件市场', 'Currently active plugin market')}</strong>
             {resolution.enabled && <Tag>{zh ? activeMarketDef.title.zh : activeMarketDef.title.en}</Tag>}
             {resolution.enabled && activeMarketDef.bundle === COMMUNITY && <Tag>Beta</Tag>}
-            {officialEnabled && <Tag tone="info">{t('官方自定义插件市场', 'Official Custom Plugin Market')}</Tag>}
+            {officialEnabled && <Tag tone="info">{t(`官方${OFFICIAL_PLUGIN_INDEX.title.zh}`, `${OFFICIAL_PLUGIN_INDEX.title.en} (official)`)}</Tag>}
           </div>
           {officialEnabled ? (
             <span className="dshNextPermissionStatus" role="status">
               <StateDot state="done" />
-              {t(`已开启官方“自定义插件市场”插件（已配置 ${String(configuredUrls.length)} 个索引源）`,
-                `Official "Custom Plugin Market" plugin enabled (${String(configuredUrls.length)} index sources configured)`)}
+              {t(`已开启官方“${OFFICIAL_PLUGIN_INDEX.title.zh}”插件（已配置 ${String(configuredUrls.length)} 个索引源）`,
+                `Official "${OFFICIAL_PLUGIN_INDEX.title.en}" plugin enabled (${String(configuredUrls.length)} index sources configured)`)}
             </span>
           ) : !resolution.enabled ? (
             <p className="dshDesktopSettingsHint">
@@ -402,36 +436,33 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
           ) : null}
         </div>
       </div>
-      <div className="dshNextPermissionRow" role="group" aria-label={t('官方自定义插件市场配置', 'Official Custom Plugin Market configuration')}>
+      <div className="dshNextPermissionRow" role="group" aria-label={t(`官方${OFFICIAL_PLUGIN_INDEX.title.zh}配置`, `Official "${OFFICIAL_PLUGIN_INDEX.title.en}" configuration`)}>
         <div className="dshNextPermissionCopy">
           <div className="dshNextMarketSourceHeaderMain">
             <div className="dshNextMarketSourceTitle">
-              <strong>{t('自定义插件市场', 'Custom plugin markets')}</strong>
+              <strong>{t(OFFICIAL_PLUGIN_INDEX.title.zh, OFFICIAL_PLUGIN_INDEX.title.en)}</strong>
               {officialRow?.version && <Tag>{`v${officialRow.version}`}</Tag>}
               <Tag tone="info">{t('实验性', 'Experimental')}</Tag>
             </div>
             {officialEnabled && <code className="dshNextMarketSourceUrl">{OFFICIAL_MARKET}</code>}
             <p className="dshDesktopSettingsHint">
               {officialEnabled
-                ? t(
-                  '在插件页添加「发现」标签页，从你添加的插件市场索引浏览和安装插件。',
-                  'Adds a Discover tab to Plugins for browsing and installing bundles from plugin market indexes you add.',
-                )
+                ? t(OFFICIAL_PLUGIN_INDEX.description.zh, OFFICIAL_PLUGIN_INDEX.description.en)
                 : t(
-                  '开启右侧开关或点击上方“快速配置”以启用官方“自定义插件市场”，启用后可在下方配置与管理内置插件源。',
-                  'Turn on the switch on the right or click "Quick configuration" above to enable the official "Custom Plugin Market" and manage built-in sources below.',
+                  `开启右侧开关或点击上方“快速配置”以启用官方“${OFFICIAL_PLUGIN_INDEX.title.zh}”，启用后可在下方配置与管理内置插件源。`,
+                  `Turn on the switch on the right or click "Quick configuration" above to enable the official "${OFFICIAL_PLUGIN_INDEX.title.en}" and manage built-in sources below.`,
                 )}
             </p>
           </div>
         </div>
         <div className="dshNextPluginActions">
-          <Switch label={t('启用官方自定义插件市场', 'Enable official Custom Plugin Market')} checked={officialEnabled}
-            disabled={importing || officialLocked} onChange={enabled => { void handleToggleOfficialMarket(enabled) }} />
+          <Switch label={t(`启用官方${OFFICIAL_PLUGIN_INDEX.title.zh}`, `Enable the official "${OFFICIAL_PLUGIN_INDEX.title.en}"`)} checked={officialEnabled}
+            disabled={busy('official-toggle') || officialLocked} onChange={enabled => { handleToggleOfficialMarket(enabled) }} />
         </div>
       </div>
       {officialEnabled && <div className="dshNextMarketSourceSectionHeader">
         <div className="dshNextMarketSourceHeaderMain">
-          <strong>{t('可供官方“自定义插件市场”配置的插件源', 'Plugin sources available for the official Custom Plugin Market')}</strong>
+          <strong>{t(`可供官方“${OFFICIAL_PLUGIN_INDEX.title.zh}”配置的插件源`, `Plugin sources available for the official "${OFFICIAL_PLUGIN_INDEX.title.en}"`)}</strong>
         </div>
       </div>}
       {officialEnabled && OFFICIAL_CONFIGURABLE_MARKET_SOURCES.map(marketDef => {
@@ -452,10 +483,10 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
                 <p className="dshDesktopSettingsHint">{zh ? marketDef.description.zh : marketDef.description.en}</p>
               </div>
               <div className="dshNextPluginActions">
-                <Button variant="outline" size="sm" disabled={importing}
+                <Button variant="outline" size="sm" disabled={busy(marketDef.key)}
                   className={isMarketConfigured ? 'dshNextMarketRemoveBtn' : undefined}
-                  onClick={() => { void handleConfigureSingle(marketDef.key, isMarketConfigured) }}>
-                  {busyAction === marketDef.key
+                  onClick={() => { handleConfigureSingle(marketDef.key, isMarketConfigured) }}>
+                  {busy(marketDef.key)
                     ? t('正在处理…', 'Processing…')
                     : isMarketConfigured
                       ? t('重置', 'Reset')
@@ -474,10 +505,10 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
                     </div>
                     <code className="dshNextMarketSourceUrl">{source.url}</code>
                   </div>
-                  <Button variant="outline" size="sm" disabled={importing}
+                  <Button variant="outline" size="sm" disabled={busy(source.url)}
                     className={isConfigured ? 'dshNextMarketRemoveBtn' : undefined}
-                    onClick={() => { void handleToggleEndpoint(source.url, !isConfigured) }}>
-                    {busyAction === source.url
+                    onClick={() => { handleToggleEndpoint(source.url, !isConfigured) }}>
+                    {busy(source.url)
                       ? t('正在处理…', 'Processing…')
                       : isConfigured
                         ? t('删除配置', 'Remove configuration')
@@ -493,9 +524,25 @@ function MarketSourcesDialog({ open, onClose, context, bundles, preferredMarket,
   </Modal>
 }
 
+
 const remoteDescription = (t: Translate): string => t(
   '通过 Agents Anywhere 从手机或其他设备连接。启用后，在侧边栏的“远程控制”中完成配对。',
   'Connect from your phone or another device with Agents Anywhere. After enabling, pair it from Remote Control in the sidebar.',
+)
+
+const computerDescription = (t: Translate): string => t(
+  '让 AI 查看屏幕、操作鼠标和键盘，支持 macOS、Windows 和 Linux。截图理解需要支持图片输入的模型。',
+  'Let AI view the screen and control the mouse and keyboard on macOS, Windows and Linux. Understanding screenshots requires a model with image input.',
+)
+
+const organizeDescription = (t: Translate): string => t(
+  '在插件页添加“整理”标签页，支持自定义分类、拖拽归类排序与一键启停。',
+  'Adds an Organize tab to Plugins with custom categories, drag-and-drop grouping, and quick toggles.',
+)
+
+const agentBridgeDescription = (t: Translate): string => t(
+  '通过 ACP 与原生 AAP v0.1 协议，让外部应用、脚本和 Agents Anywhere 共用 DSH 会话、模型与工具。',
+  'Connect external apps, scripts and Agents Anywhere to DSH sessions, models and tools over ACP and native AAP v0.1.',
 )
 
 function BundleArtwork({ src, fallback, size = 36 }: {
@@ -528,16 +575,146 @@ function RemoteControlPluginArtwork({ size }: { size: number }) {
   </svg>
 }
 
+function OrganizePluginArtwork({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+    <g stroke="url(#dsh-organize-overview-grad)" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="7" y="7" width="9" height="9" rx="2.5" fill="url(#dsh-organize-overview-grad)" fillOpacity="0.18" />
+      <rect x="20" y="7" width="9" height="9" rx="2.5" />
+      <rect x="7" y="20" width="9" height="9" rx="2.5" />
+      <rect x="20" y="20" width="9" height="9" rx="2.5" fill="url(#dsh-organize-overview-grad)" fillOpacity="0.18" />
+    </g>
+    <defs>
+      <linearGradient id="dsh-organize-overview-grad" x1="7" y1="7" x2="29" y2="29" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#54ECE7" />
+        <stop offset="1" stopColor="#658EFF" />
+      </linearGradient>
+    </defs>
+  </svg>
+}
+
+function AgentBridgePluginArtwork({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 36 36" fill="none" aria-hidden="true">
+    <path d="M14.5 14.7H21.5M14.5 21.3H21.5" fill="none" stroke="url(#dsh-agent-bridge-overview-pins)" strokeWidth="2.6" strokeLinecap="round" />
+    <path d="M10.2 9H14C15.215 9 16.2 9.98497 16.2 11.2V24.8C16.2 26.015 15.215 27 14 27H10.2C7.8804 27 6 25.1196 6 22.8V13.2C6 10.8804 7.8804 9 10.2 9Z" fill="url(#dsh-agent-bridge-overview-left)" />
+    <path d="M22 9H25.8C28.1196 9 30 10.8804 30 13.2V22.8C30 25.1196 28.1196 27 25.8 27H22C20.785 27 19.8 26.015 19.8 24.8V11.2C19.8 9.98497 20.785 9 22 9Z" fill="url(#dsh-agent-bridge-overview-right)" />
+    <path d="M9.9 15.3L12.7 18L9.9 20.7" fill="none" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    <path d="M26.1 15.3L23.3 18L26.1 20.7" fill="none" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    <defs>
+      <linearGradient id="dsh-agent-bridge-overview-pins" x1="14.5" y1="18" x2="21.5" y2="18" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#5877EC" />
+        <stop offset="1" stopColor="#3CC8DF" />
+      </linearGradient>
+      <linearGradient id="dsh-agent-bridge-overview-left" x1="11.1" y1="9" x2="11.1" y2="27" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#7AC2FF" />
+        <stop offset="1" stopColor="#4A65E8" />
+      </linearGradient>
+      <linearGradient id="dsh-agent-bridge-overview-right" x1="24.9" y1="9" x2="24.9" y2="27" gradientUnits="userSpaceOnUse">
+        <stop stopColor="#5CE2EE" />
+        <stop offset="1" stopColor="#2BB5D6" />
+      </linearGradient>
+    </defs>
+  </svg>
+}
+
+function ComputerUseItem({ context, t, view }: PropsLocale<'desktop-next'> & PropsRuntime<'plugins.item'> & { context: Context }) {
+  const zh = t('language') === 'zh'
+  if (view === 'summary') return computerDescription((cn, en) => zh ? cn : en)
+  return <ComputerUseSettings context={context} zh={zh} mode="page" />
+}
+
+function ComputerUseActions({ context, t, subject }: PropsLocale<'desktop-next'> & PropsRuntime<'plugins.detail.actions'> & { context: Context }) {
+  if (subject.kind !== 'item' || subject.id !== COMPUTER_ITEM) return null
+  return <ComputerUseSettings context={context} zh={t('language') === 'zh'} mode="actions" />
+}
+
 function PluginCard({ title, description, icon, onOpen, children }: {
   title: string; description: string; icon: ReactNode; onOpen(): void; children: ReactNode
 }) {
   return <div className="dshNextPluginCard" data-next-plugin-card>
     <span className="dshNextPluginIcon" aria-hidden="true">{icon}</span>
     <div className="dshNextPluginCardMain">
-      <button type="button" className="dshNextPluginCardOpen" aria-label={`${title} — ${description}`} onClick={onOpen}>{title}</button>
+      <div className="dshNextPluginCardTitle">
+        <button type="button" className="dshNextPluginCardOpen" aria-label={`${title} — ${description}`} onClick={onOpen}>{title}</button>
+      </div>
       <span className="dshNextPluginCardDescription">{description}</span>
     </div>
     <div className="dshNextPluginCardActions">{children}</div>
+  </div>
+}
+
+function OrganizeSettings({ context, t, row, loading, onChanged }: {
+  context: Context
+  t: Translate
+  row: BundleInfo | undefined
+  loading: boolean
+  onChanged(): void
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const change = async (enabled: boolean): Promise<void> => {
+    if (busy || loading || !row) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const result = await context.remote.pluginManager.setBundleEnabled(ORGANIZE, enabled)
+      if (!result.ok) throw new Error(result.error.message)
+      const change = result.value
+      if (change.application === 'failed' || change.application === 'cancelled') throw new Error(change.error?.diagnostic ?? t('无法更改插件状态。', 'Could not change the plugin state.'))
+      if (change.application === 'restart-required') setNotice(t('已保存，请重启后台服务以应用。', 'Saved. Restart the background service to apply.'))
+      if (change.application === 'overridden') setNotice(t('已保存，但当前配置覆盖了此选择。', 'Saved, but another configuration overrides this choice.'))
+    } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)) }
+    finally { setBusy(false); onChanged() }
+  }
+  const openOrganize = (): void => {
+    const tab = document.querySelector<HTMLButtonElement>('button[role="tab"][id$="-dsh-organize"]')
+    if (tab) { setError(''); tab.click() }
+    else setError(t('“整理”标签页尚未就绪，请稍后重试。', 'Organize tab is not ready yet. Try again shortly.'))
+  }
+  return <div className="dshNextPluginDetail" data-next-dsh-organize>
+    <div className="dshNextPluginActions">
+      <Button variant="outline" size="sm" disabled={!row?.enabled || loading || busy} onClick={openOrganize}>{t('打开整理', 'Open Organize')}</Button>
+      <Switch label={t('启用插件整理', 'Enable Plugin Organize')} checked={row?.enabled ?? false}
+        disabled={loading || busy || !row || row.readOnlyReason !== undefined || row.error !== undefined}
+        onChange={enabled => { void change(enabled) }} />
+    </div>
+    {notice && <span role="status" className="dshDesktopSettingsHint">{notice}</span>}
+    {error && <span role="alert" className="dshDesktopSettingsError">{error}</span>}
+  </div>
+}
+
+function AgentBridgeSettings({ context, t, row, loading, onOpen, onChanged }: {
+  context: Context
+  t: Translate
+  row: BundleInfo | undefined
+  loading: boolean
+  onOpen(): void
+  onChanged(): void
+}) {
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const [notice, setNotice] = useState('')
+  const change = async (enabled: boolean): Promise<void> => {
+    if (busy || loading || !row) return
+    setBusy(true); setError(''); setNotice('')
+    try {
+      const result = await context.remote.pluginManager.setBundleEnabled(AGENT_BRIDGE, enabled)
+      if (!result.ok) throw new Error(result.error.message)
+      const change = result.value
+      if (change.application === 'failed' || change.application === 'cancelled') throw new Error(change.error?.diagnostic ?? t('无法更改插件状态。', 'Could not change the plugin state.'))
+      if (change.application === 'restart-required') setNotice(t('已保存，请重启后台服务以应用。', 'Saved. Restart the background service to apply.'))
+      if (change.application === 'overridden') setNotice(t('已保存，但当前配置覆盖了此选择。', 'Saved, but another configuration overrides this choice.'))
+    } catch (failure) { setError(failure instanceof Error ? failure.message : String(failure)) }
+    finally { setBusy(false); onChanged() }
+  }
+  return <div className="dshNextPluginDetail" data-next-agent-bridge>
+    <div className="dshNextPluginActions">
+      <Button variant="outline" size="sm" disabled={!row?.enabled || loading || busy} onClick={onOpen}>{t('打开配置', 'Open settings')}</Button>
+      <Switch label={t('启用 Agent 接入', 'Enable Agent Bridge')} checked={row?.enabled ?? false}
+        disabled={loading || busy || !row || row.readOnlyReason !== undefined || row.error !== undefined}
+        onChange={enabled => { void change(enabled) }} />
+    </div>
+    {notice && <span role="status" className="dshDesktopSettingsHint">{notice}</span>}
+    {error && <span role="alert" className="dshDesktopSettingsError">{error}</span>}
   </div>
 }
 
@@ -579,41 +756,6 @@ function RemoteControlSettings({ context, t, row, loading, onChanged }: {
     {notice && <span role="status" className="dshDesktopSettingsHint">{notice}</span>}
     {error && <span role="alert" className="dshDesktopSettingsError">{error}</span>}
   </div>
-}
-
-function readOfficialBundles(context: Context): BundleInfo[] | undefined {
-  try {
-    const get = (context as { get?: (key: string) => unknown }).get
-    if (typeof get !== 'function') return undefined
-    const slots = get.call(context, 'slots') as {
-      readonly _core?: {
-        readonly entries?: (key: string) => readonly {
-          readonly options?: { readonly id?: string; readonly key?: string }
-          readonly inject?: () => {
-            readonly hooks?: {
-              readonly pluginManager?: {
-                readonly getSnapshot?: () => {
-                  readonly status?: string
-                  readonly packages?: readonly BundleInfo[]
-                }
-              }
-            }
-          }
-        }[]
-      }
-    } | undefined
-    const mainEntries = slots?._core?.entries?.('main')
-    const overlayEntries = slots?._core?.entries?.('shell.overlay')
-    const entry = mainEntries?.find(item => item.options?.key === 'plugins')
-      ?? overlayEntries?.find(item => item.options?.id === 'plugin-manager.refresh-toast')
-    const snapshot = entry?.inject?.()?.hooks?.pluginManager?.getSnapshot?.()
-    if ((snapshot?.status === 'ready' || snapshot?.status === 'error') && Array.isArray(snapshot.packages)) {
-      return [...snapshot.packages]
-    }
-  } catch {
-    // Fallback to direct RPC when the official plugin manager store is unavailable.
-  }
-  return undefined
 }
 
 function reloadDiscoverIndexesIfMounted(context: Context): void {
