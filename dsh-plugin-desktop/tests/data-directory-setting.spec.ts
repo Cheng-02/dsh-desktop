@@ -66,7 +66,7 @@ function createState(home = '/Users/tester/.dsh'): DesktopState {
     home,
     dataDirectory: { source: 'default', environmentHome: null },
     platform: 'darwin',
-    version: '2.0.24-beta.4',
+    version: '0.2.3-alpha.4',
     trayAvailable: true,
     notificationsAvailable: true,
     browserUrl: null,
