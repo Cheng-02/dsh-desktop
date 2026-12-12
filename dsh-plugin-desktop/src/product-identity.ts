@@ -12,7 +12,7 @@ export const DESKTOP_RELEASE_IDENTITIES = Object.freeze({
     packageName: 'dsh-plugin-desktop',
     productName: 'DSH Desktop',
     appId: 'ai.deepseek.dsh.desktop.beta',
-    homeDirectoryName: '.dsh-beta',
+    homeDirectoryName: '.dsh',
   }),
 })
 

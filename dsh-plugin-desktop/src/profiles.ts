@@ -1,6 +1,6 @@
 /** Next-owned profile state. Recovery works without importing any user plugin. */
 import { spawnSync } from 'node:child_process'
-import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, symlinkSync, unlinkSync } from 'node:fs'
+import { existsSync, lstatSync, mkdirSync, readdirSync, readFileSync, readlinkSync, realpathSync, rmdirSync, symlinkSync, unlinkSync } from 'node:fs'
 import { createRequire } from 'node:module'
 import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -24,6 +24,7 @@ const NEXT_BUNDLE_PATCH = fileURLToPath(new URL('../cordis.patch.yml', import.me
 const ON_DEMAND_REMOVAL_TIMEOUT_MS = 30_000
 export const AA_PACKAGE = '@agents-anywhere/dsh-bridge-next'
 export const TOKENS_ANYWHERE_PACKAGE = '@agents-anywhere/dsh-tokens-anywhere'
+export const AGENT_BRIDGE_PACKAGE = '@agents-anywhere/dsh-agent-bridge'
 export const COMMUNITY_MARKET_PACKAGE = 'dsh-community-market'
 export const DSH_MARKET_PACKAGE = 'dshmarket'
 export const OFFICIAL_MARKET_PACKAGE = '@deepseek-ai/dsh-experimental-plugin-market-bundle'
@@ -40,6 +41,10 @@ interface ProfileManifest {
      * rc.2 optional bundle, 2 retired that bundle once upstream removed it.
      */
     desktopNextScheduleBundle?: number
+    /** One-time marker recording that Tokens Anywhere was enabled by default under the experience program. */
+    desktopNextTokensAnywhereDefault?: number
+    /** One-time marker recording that Agent Bridge was enabled by default on desktop startup. */
+    desktopNextAgentBridgeDefault?: number
     desktopNextOnboarding?: { version: number; outcome: 'completed' | 'skipped'; accountPending?: boolean }
     profile: { bundles: string[] }
   }
@@ -138,7 +143,6 @@ export class NextProfiles {
     } else this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
     this.retireUpstreamBundles(name)
-    this.retireUnbundledTokensAnywhere(name)
     return dir
   }
   create(name: string): string {
@@ -149,7 +153,6 @@ export class NextProfiles {
     this.setFeatures(name, DEFAULT_FEATURES)
     this.migrateSchedule(name)
     this.retireUpstreamBundles(name)
-    this.retireUnbundledTokensAnywhere(name)
     return dir
   }
   /** Remove obsolete upstream bundle selections after a recovery backup; keep all user patches. */
@@ -161,18 +164,6 @@ export class NextProfiles {
     new NextRecovery(this).backup(name, 'before-upstream-bundle-retirement')
     manifest.dsh.profile.bundles = bundles
     atomicJson(join(this.directory(name), 'package.json'), manifest)
-  }
-  /** Drop a stale built-in Tokens Anywhere selection if the Profile did not install it locally. */
-  private retireUnbundledTokensAnywhere(name: string): void {
-    const dir = this.directory(name)
-    const manifest = this.manifest(name)
-    if (!manifest.dsh.profile.bundles.includes(TOKENS_ANYWHERE_PACKAGE)) return
-    const dependencies = isRecord(manifest.dependencies) ? manifest.dependencies : {}
-    if (Object.hasOwn(dependencies, TOKENS_ANYWHERE_PACKAGE)
-      || existsSync(join(dir, 'node_modules', TOKENS_ANYWHERE_PACKAGE, 'package.json'))) return
-    new NextRecovery(this).backup(name, 'before-unbundled-tokens-anywhere-retirement')
-    manifest.dsh.profile.bundles = manifest.dsh.profile.bundles.filter(bundle => bundle !== TOKENS_ANYWHERE_PACKAGE)
-    atomicJson(join(dir, 'package.json'), manifest)
   }
   features(name: string): Features {
     const manifest = this.manifest(name)
@@ -241,6 +232,36 @@ export class NextProfiles {
       }
       throw error
     }
+  }
+  /**
+   * Once per Profile, enable the bundled Tokens Anywhere plugin when the user participates in
+   * the User Experience Improvement Program. A later manual toggle in Plugins keeps ownership
+   * of the bundle entry and is never overridden again unless the Profile is repaired.
+   */
+  ensureTokensAnywhereDefault(name: string): boolean {
+    const manifest = this.manifest(name)
+    if (manifest.dsh.desktopNextTokensAnywhereDefault === 1) return false
+    if (!manifest.dsh.profile.bundles.includes(TOKENS_ANYWHERE_PACKAGE)) {
+      manifest.dsh.profile.bundles = [...manifest.dsh.profile.bundles, TOKENS_ANYWHERE_PACKAGE]
+    }
+    manifest.dsh.desktopNextTokensAnywhereDefault = 1
+    atomicJson(join(this.directory(name), 'package.json'), manifest)
+    return true
+  }
+  /**
+   * Once per Profile, enable the bundled Agent Bridge plugin by default on normal desktop startup.
+   * A later manual toggle in Plugins keeps ownership of the bundle entry and is never overridden
+   * again unless the Profile is repaired.
+   */
+  ensureAgentBridgeDefault(name: string): boolean {
+    const manifest = this.manifest(name)
+    if (manifest.dsh.desktopNextAgentBridgeDefault === 1) return false
+    if (!manifest.dsh.profile.bundles.includes(AGENT_BRIDGE_PACKAGE)) {
+      manifest.dsh.profile.bundles = [...manifest.dsh.profile.bundles, AGENT_BRIDGE_PACKAGE]
+    }
+    manifest.dsh.desktopNextAgentBridgeDefault = 1
+    atomicJson(join(this.directory(name), 'package.json'), manifest)
+    return true
   }
   /** Once per Profile, preserve the old choices without overriding future plugin-manager edits. */
   migrateFeatures(name: string): void {
@@ -314,18 +335,21 @@ export class NextProfiles {
       return version !== runtimeVersion
     })
     const toRemove = [...movedToBundled, ...stale]
-    if (toRemove.length === 0) return []
-    const run = spawnSync(pnpm.command, [...pnpm.args, '--config.offline=true', 'remove', ...toRemove], {
-      cwd: dir, env: { ...process.env, ...pnpm.env }, encoding: 'utf8', timeout: ON_DEMAND_REMOVAL_TIMEOUT_MS, windowsHide: true,
-    })
-    if (run.error !== undefined) throw run.error
-    if (run.status !== 0) throw new Error(`pnpm remove exited with ${String(run.status)}: ${`${run.stdout}${run.stderr}`.trim().slice(-2_000)}`)
-    if (stale.length > 0) {
-      const manifest = this.manifest(name)
-      manifest.dsh.profile.bundles = manifest.dsh.profile.bundles.filter(bundle => !stale.includes(bundle))
-      atomicJson(join(dir, 'package.json'), manifest)
+    if (toRemove.length > 0) {
+      const run = spawnSync(pnpm.command, [...pnpm.args, '--config.offline=true', 'remove', ...toRemove], {
+        cwd: dir, env: { ...process.env, ...pnpm.env }, encoding: 'utf8', timeout: ON_DEMAND_REMOVAL_TIMEOUT_MS, windowsHide: true,
+      })
+      if (run.error !== undefined) throw run.error
+      if (run.status !== 0) throw new Error(`pnpm remove exited with ${String(run.status)}: ${`${run.stdout}${run.stderr}`.trim().slice(-2_000)}`)
+      if (stale.length > 0) {
+        const manifest = this.manifest(name)
+        manifest.dsh.profile.bundles = manifest.dsh.profile.bundles.filter(bundle => !stale.includes(bundle))
+        atomicJson(join(dir, 'package.json'), manifest)
+      }
     }
-    return toRemove
+    const currentDeps = this.manifest(name).dependencies
+    const orphaned = pruneOrphanedBundledLinks(dir, isRecord(currentDeps) ? currentDeps : {}, bundled)
+    return [...toRemove, ...orphaned.filter(bundle => !toRemove.includes(bundle))]
   }
   /**
    * Repair a Profile as upstream Desktop's plugin recovery does, after a complete backup: the Profile
@@ -347,6 +371,8 @@ export class NextProfiles {
       sanitizeProfile('dsh-plugin-desktop', dir, WEB_BUNDLES)
       const repaired = this.manifest(name)
       delete repaired.dsh.desktopNextOnboarding
+      delete repaired.dsh.desktopNextTokensAnywhereDefault
+      delete repaired.dsh.desktopNextAgentBridgeDefault
       atomicJson(join(dir, 'package.json'), repaired)
       atomicText(join(dir, 'cordis.patch.yml'), '[]\n')
       this.setFeatures(name, { remoteControl: false, market: false })
@@ -371,6 +397,34 @@ function bundledOptionalBundles(installAnchor: string): string[] {
   } catch {
     return []
   }
+}
+
+/**
+ * Remove stale symlinks that `pnpm remove` leaves behind in a hoisted `node_modules` tree when a bundled
+ * optional plugin had been linked from a local checkout (`link:...`), so it no longer shadows the built-in copy.
+ */
+function pruneOrphanedBundledLinks(dir: string, dependencies: Record<string, unknown>, bundled: ReadonlySet<string>): string[] {
+  const pruned: string[] = []
+  const binDir = join(dir, 'node_modules', '.bin')
+  for (const bundle of bundled) {
+    if (Object.hasOwn(dependencies, bundle)) continue
+    const entryPath = join(dir, 'node_modules', ...bundle.split('/'))
+    if (!lstatSync(entryPath, { throwIfNoEntry: false })?.isSymbolicLink()) continue
+    unlinkSync(entryPath)
+    if (bundle.includes('/')) {
+      try { rmdirSync(dirname(entryPath)) } catch { /* keep non-empty scope directory */ }
+    }
+    try {
+      for (const binName of readdirSync(binDir)) {
+        const binPath = join(binDir, binName)
+        if (!lstatSync(binPath, { throwIfNoEntry: false })?.isSymbolicLink()) continue
+        const target = readlinkSync(binPath).replaceAll('\\', '/')
+        if (target.startsWith(`../${bundle}/`)) unlinkSync(binPath)
+      }
+    } catch { /* no .bin directory */ }
+    pruned.push(bundle)
+  }
+  return pruned
 }
 
 /**
