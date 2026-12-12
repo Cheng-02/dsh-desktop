@@ -59,7 +59,7 @@ writeFileSync(join(stage, '.yarnrc.yml'), 'nodeLinker: node-modules\n')
 console.log(`installing ${String(tarballs.length)} kernel packages for ${kernelVersion}…`)
 const install = () => execFileSync(process.platform === 'win32' ? (process.env.ComSpec ?? 'cmd.exe') : 'corepack',
   process.platform === 'win32' ? ['/d', '/s', '/c', 'corepack', 'yarn', 'install'] : ['yarn', 'install'],
-  { cwd: stage, stdio: 'inherit', env: { ...process.env, COREPACK_ENABLE_DOWNLOAD_PROMPT: '0' } })
+  { cwd: stage, stdio: 'inherit', env: { ...process.env, COREPACK_ENABLE_DOWNLOAD_PROMPT: '0', YARN_ENABLE_IMMUTABLE_INSTALLS: 'false' } })
 
 install()
 
