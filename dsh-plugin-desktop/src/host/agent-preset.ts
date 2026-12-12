@@ -25,22 +25,17 @@ export const AGENT_PRESET_PACKAGE = '@deepseek-ai/dsh-agent-preset'
 export function installAgentPresetResolution(runtimeDir: string): ModuleHooks | undefined {
   const archivePath = runtimeArchivePath(runtimeDir)
   if (archivePath === undefined) return undefined
-  const root = realpathSync(runtimeDir)
   const archive = realpathSync(archivePath)
-  const manifest = ['node_modules', ...AGENT_PRESET_PACKAGE.split('/'), 'package.json']
-  const source = pathToFileURL(join(root, ...manifest)).href
-  const destination = join(`${archive}.unpacked`, relative(archive, root), ...manifest)
+  const unpackedRoot = `${archive}.unpacked`
   return registerHooks({
     resolve(specifier, context, nextResolve) {
       const resolved = nextResolve(specifier, context)
-      if (!resolved.url.startsWith('file:') || !/\/node_modules\/@deepseek-ai\/dsh-agent-preset\/package\.json$/u.test(new URL(resolved.url).pathname)) return resolved
+      if (!resolved.url.startsWith('file:') || !/\/@deepseek-ai\/dsh-agent-preset\/package\.json$/u.test(new URL(resolved.url).pathname)) return resolved
       const canonical = pathToFileURL(realpathSync(fileURLToPath(resolved.url))).href
-      if (canonical !== source) {
-        if (canonical.startsWith(pathToFileURL(archive + '/').href)) {
-          throw new Error(`desktop agent preset resolved outside the runtime package directory: ${resolved.url}`)
-        }
-        return resolved
-      }
+      if (!canonical.startsWith(pathToFileURL(archive + '/').href)) return resolved
+      // The preset may be hoisted to the runtime root or nested under the `dsh` package; either
+      // way packaging keeps an unpacked copy at the same relative path beside the archive.
+      const destination = join(unpackedRoot, relative(archive, fileURLToPath(canonical)))
       return { ...resolved, url: pathToFileURL(realpathSync(destination)).href }
     },
   })
