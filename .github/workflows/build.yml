@@ -7,98 +7,41 @@ on:
       - 'v*'
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  windows-x64:
+  windows:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
-        with:
-          submodules: recursive
 
       - uses: actions/setup-node@v4
         with:
           node-version: '24.22.3'
 
-      - uses: actions/setup-dotnet@v4
-        with:
-          dotnet-version: '10.0.x'
-
-      - name: Enable Yarn 4
+      - name: Enable corepack (kernel runtime install uses yarn)
         run: corepack enable
 
       - name: Install dependencies
-        run: corepack yarn install
+        run: npm install
 
-      - name: Build
-        run: corepack yarn build
+      - name: Compile
+        run: npm run build
 
-      - name: Package Windows installer
-        working-directory: dsh-plugin-desktop
-        run: node scripts/package.ts win
+      - name: Assemble runtime
+        run: node scripts/prepare-runtime.mjs
 
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dsh-desktop-windows-x64-${{ github.run_number }}
-          path: |
-            dsh-plugin-desktop/dist/*.exe
-            dsh-plugin-desktop/dist/*.zip
-          if-no-files-found: error
-          retention-days: 14
-
-      - name: Publish release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dsh-plugin-desktop/dist/*.exe
-            dsh-plugin-desktop/dist/*.zip
-
-  macos-x64:
-    continue-on-error: true
-    # macos-15-intel is the Intel runner label: the DMG must match an x64 Hackintosh.
-    runs-on: macos-15-intel
-    timeout-minutes: 90
-    env:
-      DSH_MAC_SMOKE_ARCH: x64
-      DSH_MAC_SMOKE_TARGET: dmg
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          submodules: recursive
-
-      - uses: actions/setup-node@v4
-        with:
-          node-version: '24.22.3'
-
-      - name: Enable Yarn 4
-        run: corepack enable
-
-      - name: Install dependencies
-        run: corepack yarn install
-
-      - name: Build
-        run: corepack yarn build
-
-      - name: Package unsigned x64 DMG
-        working-directory: dsh-plugin-desktop
-        run: node scripts/package.ts mac-smoke
+      - name: Package
+        run: npx electron-builder --win --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
 
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
-          name: dsh-desktop-macos-x64-${{ github.run_number }}
+          name: dsh-shell-windows-${{ github.run_number }}
           path: |
-            dsh-plugin-desktop/dist/mac-smoke/**/*.dmg
-            dsh-plugin-desktop/dist/mac-smoke/**/*.zip
-          if-no-files-found: error
+            release/*.exe
+          if-no-files-found: warn
           retention-days: 14
-
-      - name: Publish release (macOS)
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          files: |
-            dsh-plugin-desktop/dist/mac-smoke/**/*.dmg
-            dsh-plugin-desktop/dist/mac-smoke/**/*.zip

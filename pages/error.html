@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>DSH Shell — 启动失败</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font:14px/1.6 "Segoe UI", system-ui, sans-serif; background:#101014; color:#e6e6ec; }
+  main { padding:30px 34px; }
+  h1 { color:#ff6b6b; font-size:18px; margin:0 0 12px; }
+  pre { white-space:pre-wrap; word-break:break-word; background:#15151b; border:1px solid #26262f; border-radius:8px; padding:14px; max-height:180px; overflow:auto; font-size:12px; }
+  .hint { color:#8a8a96; font-size:12px; margin:10px 0 0; }
+  .actions { display:flex; gap:10px; margin-top:18px; }
+  button { cursor:pointer; border-radius:7px; border:1px solid #2e2e38; background:#1c1c24; color:#e6e6ec; padding:8px 14px; }
+  button.primary { background:#4d6bfe; border-color:#4d6bfe; color:#fff; font-weight:600; }
+</style>
+</head>
+<body>
+<main>
+  <h1>服务没有启动起来</h1>
+  <pre id="message"></pre>
+  <p class="hint">日志：<span id="logPath"></span></p>
+  <div class="actions">
+    <button id="retry" class="primary">重试</button>
+    <button id="openLog">打开日志</button>
+    <button id="quit">退出</button>
+  </div>
+</main>
+<script>
+  const params = new URLSearchParams(location.search)
+  document.getElementById('message').textContent = params.get('message') || '未知错误'
+  document.getElementById('logPath').textContent = params.get('log') || '-'
+  document.getElementById('retry').addEventListener('click', () => window.shell.retry())
+  document.getElementById('openLog').addEventListener('click', () => window.shell.openLog())
+  document.getElementById('quit').addEventListener('click', () => window.shell.quit())
+</script>
+</body>
+</html>

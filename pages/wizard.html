@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<title>DSH Shell 首次设置</title>
+<style>
+  :root { color-scheme: dark; }
+  body { margin:0; font:14px/1.6 "Segoe UI", system-ui, sans-serif; background:#101014; color:#e6e6ec; }
+  main { padding:32px 36px; max-width:640px; }
+  h1 { font-size:20px; margin:0 0 4px; }
+  p.sub { color:#8a8a96; margin:0 0 24px; }
+  section { border:1px solid #26262f; border-radius:10px; padding:16px 18px; margin-bottom:14px; background:#15151b; }
+  label.row { display:flex; gap:10px; align-items:flex-start; cursor:pointer; }
+  label.row + label.row { margin-top:12px; }
+  .title { font-weight:600; }
+  .hint { color:#8a8a96; font-size:12px; }
+  input[type=text] { width:100%; margin-top:8px; padding:8px; border-radius:6px; border:1px solid #2e2e38; background:#0d0d12; color:#e6e6ec; }
+  button { cursor:pointer; border-radius:7px; border:1px solid #2e2e38; background:#1c1c24; color:#e6e6ec; padding:8px 12px; }
+  button.primary { background:#4d6bfe; border-color:#4d6bfe; color:#fff; font-weight:600; padding:10px 18px; }
+  .actions { display:flex; justify-content:space-between; align-items:center; margin-top:22px; }
+  .warn { color:#e0a63c; font-size:12px; margin-top:6px; display:none; }
+  .warn.on { display:block; }
+</style>
+</head>
+<body>
+<main>
+  <h1>首次设置</h1>
+  <p class="sub">这些选项随时可以改，配置文件在数据目录里的 shell-settings.json。</p>
+
+  <section>
+    <div class="title">数据目录</div>
+    <div class="hint">会话、插件、日志都放这里。默认在用户目录下。</div>
+    <input id="dataDir" type="text" />
+    <div style="margin-top:8px"><button id="pick">选择目录…</button></div>
+  </section>
+
+  <section>
+    <label class="row"><input id="maximize" type="checkbox" /><span><span class="title">启动时最大化</span><br /><span class="hint">下次打开自动占满屏幕。</span></span></label>
+    <label class="row"><input id="openInBrowser" type="checkbox" /><span><span class="title">用系统浏览器打开</span><br /><span class="hint">不开桌面窗口，改用默认浏览器访问。托盘和通知仍然可用。</span></span></label>
+    <label class="row"><input id="lan" type="checkbox" /><span><span class="title">允许局域网访问</span><br /><span class="hint">同一网络内的其他设备可以打开。</span></span></label>
+    <div id="lanWarn" class="warn">局域网访问没有登录验证：同网段任何人都能操作这台电脑。只在自己信任的网络里打开。</div>
+  </section>
+
+  <div class="actions">
+    <button id="skip">跳过，用默认值</button>
+    <button id="start" class="primary">开始使用</button>
+  </div>
+</main>
+<script>
+  const $ = id => document.getElementById(id)
+  let current = { dataDir: '', maximize: false, openInBrowser: false, lan: false }
+
+  window.shell.getSettings().then(({ settings }) => {
+    current = { ...current, ...settings }
+    $('dataDir').value = settings.dataDir
+    $('maximize').checked = !!settings.maximize
+    $('openInBrowser').checked = !!settings.openInBrowser
+    $('lan').checked = !!settings.lan
+    $('lanWarn').classList.toggle('on', !!settings.lan)
+  })
+
+  $('lan').addEventListener('change', () => $('lanWarn').classList.toggle('on', $('lan').checked))
+  $('pick').addEventListener('click', async () => {
+    const dir = await window.shell.chooseDir()
+    if (dir) $('dataDir').value = dir
+  })
+  const collect = () => ({
+    dataDir: $('dataDir').value.trim() || current.dataDir,
+    maximize: $('maximize').checked,
+    openInBrowser: $('openInBrowser').checked,
+    lan: $('lan').checked,
+  })
+  $('skip').addEventListener('click', () => window.shell.finishWizard({}))
+  $('start').addEventListener('click', () => window.shell.finishWizard(collect()))
+</script>
+</body>
+</html>

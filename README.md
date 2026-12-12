@@ -1,71 +1,61 @@
-<h1 align="center">DSH Desktop</h1>
+# DSH Shell
 
-<p align="center"><sub>个人构建版 · 基于 <a href="https://github.com/anywhere-labs/dsh-desktop">anywhere-labs/dsh-desktop</a> · 与深度求索及其上游团队无隶属、合作或背书关系</sub></p>
+一个自用的 DeepSeek Harness 桌面壳：**薄壳 + 内核 CLI + 本地 Web UI**。
 
-## 这是什么
-
-一个自用的 DSH Desktop 构建：把社区版的预发布通道统一为正式版身份，内核固定到 DeepSeek Harness 的**预发布版**。官方一发 pre 就自己重新打包，不等社区作者发布。
-
-| 项 | 值 |
-| --- | --- |
-| 壳的基线 | anywhere-labs/dsh-desktop 提交 `a880319` |
-| 内核版本 | `0.2.3-alpha.4`（记录在 `upstream.json`） |
-| 产品名 / appId | `DSH Desktop` / `ai.deepseek.dsh.desktop` |
-| 数据目录 | `~/.dsh` |
-| 自动更新 | 关闭，手动换包 |
-
-## 跟随官方预发布版
-
-1. 查看 npm 上 `alpha` tag 的版本：
-   `npm view @deepseek-ai/dsh@alpha version`
-2. 修改 `upstream.json` 中 `channels.stable` 的 `sourceVersion` 与 `commit`。
-3. 同步运行时并打包：
-
-   ```bash
-   node scripts/sync-vendored-runtime.mjs --write --channel stable
-   yarn install && yarn build && node scripts/package.ts win
-   ```
-
-4. 覆盖安装新生成的 Setup.exe，并保留上一个可用安装包作为回退。
-
-构建前置：Node `^24.22.3`、corepack 提供的 yarn 4.18、上游子模块（`git submodule update --init --recursive`）。
-
-## 跟随社区版的新功能
-
-```bash
-git fetch upstream
-git merge upstream/master
+```
+┌ DSH Shell (Electron) ────────────────────────┐
+│ 主进程：单实例 / 托盘 / 向导 / 错误页         │
+│   └─ spawn: resources/runtime/bin/node.exe   │
+│        └─ @deepseek-ai/dsh --profile web     │
+│             └─ 本地 HTTP + Web UI            │
+└──────────────────────────────────────────────┘
 ```
 
-冲突集中在 `dsh-plugin-desktop/`：本仓库已把该目录改名为 `dsh-plugin-desktop`，合并时保留新功能、目录名按本仓库。
+壳不实现任何 AI 功能，也不修改内核。它只做四件事：起进程、拿 URL、装窗口、兜底。
 
-## 文档
+## 目录
 
-普通用户从[用户指南](docs/user-guide.md)开始即可；开发者文档只在需要扩展或维护时才需要阅读。
+```
+src/
+  caps.ts        ★ 唯一知道内核长什么样的文件（版本、CLI 路径、profile 名）
+  main.ts        单实例、托盘、生命周期、IPC
+  host/spawn.ts  启动 CLI、解析 URL、日志
+  windows.ts     主窗口 / 向导 / 错误页
+  settings.ts    shell-settings.json 读写
+  preload.ts     本地页面的桥
+pages/           向导页与错误页（本地 HTML）
+scripts/         prepare-runtime.mjs：把内核装进 resources/runtime
+vendor/          内核 tarball（来自官方 deepseek-harness 构建）
+deepseek-harness 官方源码子模块（编译新内核时用，运行不需要）
+```
 
-### 用户文档
+## 开发
 
-| 目标 | 入口 |
-| --- | --- |
-| 安装和日常使用 | [用户指南](docs/user-guide.md) |
-| 快速确认平台、环境和使用边界 | [常见问题](docs/faq.md) |
-| 了解数据处理与隐私选择 | [隐私政策](PRIVACY.zh.md) |
-| 了解项目为什么存在 | [为什么做 DSH Desktop](docs/why-desktop.md) |
-| 查看全部文档与 README 分工 | [文档索引](docs/README.md) |
+```bash
+npm install
+node scripts/prepare-runtime.mjs   # 首次：把内核装进 resources/runtime
+npm run dev
+```
 
-### 开发
+要求：Node ≥ 24.22、GitHub/npm 可达（国内可用代理 `HTTPS_PROXY=http://127.0.0.1:7897`）。
 
-    corepack yarn install
-    corepack yarn build
-    node scripts/package.ts win
+## 打包
 
-前置：Node >= 24.22、yarn 4.18（走 corepack）、submodule 已初始化（`git submodule update --init --recursive`）；Windows 打包还需要 MSVC（原生纹理插件）与 .NET 10 SDK（Computer Use 辅助程序）。
+```bash
+npm run package
+```
 
-只发一个产品：`dsh-plugin-desktop`。
+产物在 `release/`，NSIS 安装包。安装包内置运行时，用户机器不用装 Node。
 
-## License
+## 升级内核
 
-本项目遵循 [MIT License](LICENSE)，版权归原作者所有。
+1. 切 `deepseek-harness` 到官方 tag，编译出 tarball，放进 `vendor/dsh-runtime/<版本>/`
+2. 改 `src/caps.ts` 的 `KERNEL_VERSION`
+3. `node scripts/prepare-runtime.mjs && npm run package`
 
-> “DeepSeek Harness”是深度求索公司的注册商标。本文仅为准确说明兼容性、技术来源及与上游软件的关系而使用该名称。
+**除了 `caps.ts`，其他代码都不该出现内核版本号或内核包路径。**
 
+## 已知取舍
+
+- 用 `web` profile，不是官方私有 `desktop` profile。内核自带的终端、插件页、agent preset 都在；少的是桌面专属桥接（原生文件对话框、拖拽、系统快捷键、共享纹理、更新 UI）。
+- 不打补丁：行为与上游一致。上游修了再用，不自己改。
